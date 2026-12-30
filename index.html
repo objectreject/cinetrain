@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="cinetrain">
+<meta name="theme-color" content="#1c1c1c">
+<meta name="color-scheme" content="dark">
+<title>cinetrain</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="robots" content="noindex">
+<style>
+:root {
+  --bg: #1c1c1c; --panel: #242424; --panel2: #2f2f2f; --line: #353535;
+  --text: #ffffff; --muted: #a7a7a7; --accent: #6ebf8b; --good: #6ebf8b; --bad: #d9587a;
+  --k-actor: #63c5da; --k-director: #f09656; --k-writer: #b65fcf; --k-dop: #6ebf8b; --k-composer: #d9587a;
+  --ob1: #e9ba3a; --ob2: #b65fcf; --ob3: #d9587a; --ob4: #63c5da; --ob5: #8b8b8b;
+  --shadow: 0 8px 24px rgba(0,0,0,.45);
+  --display: "Oswald", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+h2 { font-family:var(--display); font-weight:500; letter-spacing:.01em; }
+button, select, input { font: inherit; color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 80px max(16px, env(safe-area-inset-right)); }
+header { display:flex; align-items:center; gap:12px; padding:max(14px, env(safe-area-inset-top)) 0 4px; }
+header h1 { margin:0; font-family:var(--display); font-weight:600; font-size:22px; letter-spacing:.06em; text-transform:uppercase; }
+header h1 span { color: var(--accent); }
+header .stats { color: var(--muted); font-size: 12.5px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.btn { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:13px; white-space:nowrap; min-height:36px; }
+.btn:hover { border-color: var(--accent); }
+.search { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 8px 16px 10px; margin: 0 -16px; }
+.search .srch { position: relative; display:flex; gap:8px; }
+.search .box { flex:1 1 0; min-width:0; transition: flex-grow .2s ease; }
+.search .box:focus-within { flex-grow:1.8; }
+.search input { width:100%; padding:12px 14px; font-size:17px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel); color:var(--text); outline:none; -webkit-appearance:none; appearance:none; }
+.search input:focus { border-color: var(--accent); }
+.dropdown { position:absolute; left:0; right:0; top:calc(100% + 4px); background:var(--panel); border:1px solid var(--line);
+  border-radius:10px; box-shadow:var(--shadow); max-height:min(70vh, 520px); overflow:auto; display:none; overscroll-behavior: contain; }
+.dropdown.open { display:block; }
+.dd-head { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); padding:10px 14px 4px; }
+.dd-item { display:flex; gap:10px; align-items:center; padding:8px 14px; cursor:pointer; min-height:52px; }
+.dd-item.active, .dd-item:hover { background: var(--panel2); }
+.dd-item img, .dd-item .noimg { width:30px; height:45px; border-radius:3px; object-fit:cover; background:var(--panel2); flex:none; }
+.dd-item .t { font-weight:600; }
+.dd-item .y { color:var(--muted); margin-left:6px; font-weight:400; }
+.dd-item .o { color:var(--muted); font-size:12px; }
+.dd-item img.face, .dd-item .noimg.face { width:40px; height:40px; border-radius:50%; object-position:center 20%; }
+.lib-dot { font-size:11px; color:var(--good); border:1px solid currentColor; border-radius:999px; padding:0 6px; margin-left:6px; font-weight:500; }
+.movie { display:flex; gap:14px; margin:6px 0 12px; align-items:flex-start; }
+.movie img { width:92px; border-radius:6px; box-shadow: var(--shadow); flex:none; }
+.movie h2 { margin:0 0 2px; font-size:24px; line-height:1.15; }
+.movie h2 .y { color: var(--muted); font-weight:400; }
+.movie .orig { color: var(--muted); font-size:13px; }
+[data-person] { cursor:pointer; }
+.pl::after { content:" ›"; color:var(--muted); font-weight:400; }
+.pl:hover { color: var(--accent); }
+#sheet { position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center; }
+#sheet .backdrop { position:absolute; inset:0; background:rgba(0,0,0,.55); animation: fade .15s ease-out; }
+#sheet .panel { position:relative; width:100%; max-width:560px; max-height:86vh; display:flex; flex-direction:column;
+  background:var(--bg); border:1px solid var(--line); border-radius:16px 16px 0 0; box-shadow:var(--shadow);
+  padding-bottom: env(safe-area-inset-bottom); animation: up .18s ease-out; }
+#sheet .grab { width:40px; height:4px; border-radius:2px; background:var(--line); margin:8px auto 0; }
+#sheet .phead { display:flex; gap:12px; align-items:center; padding:10px 16px 12px; border-bottom:1px solid var(--line); }
+#sheet .phead img, #sheet .phead .noimg { width:56px; height:56px; border-radius:50%; object-fit:cover; object-position:center 20%; background:var(--panel2); flex:none; }
+#sheet .phead .grow { flex:1; min-width:0; }
+#sheet .pn { font-size:18px; font-weight:700; }
+#sheet .x { background:var(--panel2); border:1px solid var(--line); border-radius:50%; width:34px; height:34px; cursor:pointer; flex:none; }
+#sheet .pbody { overflow:auto; padding:10px 16px 16px; overscroll-behavior: contain; display:flex; flex-direction:column; gap:8px; }
+.srow { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+.srow img, .srow .noimg { width:34px; height:51px; border-radius:3px; object-fit:cover; background:var(--panel2); flex:none; }
+.srow .grow { flex:1; min-width:0; }
+.srow.faded { opacity:.55; }
+.phero { display:flex; gap:14px; align-items:center; margin:6px 0 12px; }
+.phero img, .phero .noimg { width:84px; height:84px; border-radius:50%; object-fit:cover; object-position:center 20%; background:var(--panel2); flex:none; box-shadow:var(--shadow); }
+.phero h2 { margin:0 0 4px; font-size:24px; line-height:1.15; }
+.plist { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+@media (min-width: 641px) {
+  #sheet { align-items:center; }
+  #sheet .panel { border-radius:14px; max-height:80vh; }
+  #sheet .grab { display:none; }
+}
+@keyframes up { from { transform: translateY(24px); opacity:.6; } }
+@keyframes fade { from { opacity:0; } }
+.quick { display:flex; flex-direction:column; gap:8px; margin:0 0 12px; }
+.qrow { display:flex; gap:10px; align-items:flex-start; }
+.qrow .grow { flex:1; min-width:0; }
+.qlabel { font-size:12px; font-weight:600; color:var(--muted); width:62px; flex:none; padding-top:9px; line-height:1.2; }
+.qrow .face { width:36px; height:36px; border-radius:50%; object-fit:cover; object-position:center 20%;
+  background: color-mix(in srgb, var(--text) 10%, transparent); flex:none; }
+.qfilms { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.qfilm { font-size:13px; font-weight:600; padding:3px 9px; border:1px solid; border-radius:7px; }
+.qfilm .y { color:var(--muted); font-weight:400; }
+.movie .inlib { margin-top:6px; font-size:13px; }
+.controls { display:flex; flex-direction:column; gap:8px; padding:10px 0 0; border-top:1px solid var(--line); margin-bottom:14px; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.seg { display:inline-flex; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; flex:none; }
+.seg button { border:0; background:none; padding:7px 11px; cursor:pointer; font-size:13px; color:var(--muted); min-height:34px; white-space:nowrap; }
+.seg button.on { background:var(--panel2); color:var(--text); font-weight:600; }
+select { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 8px; font-size:13px; max-width: 300px; min-height:34px; }
+.lv-1 { --lv: var(--ob1); } .lv-2 { --lv: var(--ob2); } .lv-3 { --lv: var(--ob3); } .lv-4 { --lv: var(--ob4); } .lv-5 { --lv: var(--ob5); }
+.lv { background: color-mix(in srgb, var(--lv) 17%, var(--panel)) !important;
+      border-color: color-mix(in srgb, var(--lv) 60%, var(--line)) !important; }
+.fold { display:block; width:100%; height:30px; padding:0; border:0; background:none; cursor:pointer; position:relative; }
+.fold::before { content:""; position:absolute; left:0; right:0; top:50%; height:18px; margin-top:-9px; border-radius:9px;
+  background:var(--panel2); border:1px solid var(--line); box-sizing:border-box; transition: background .2s, border-color .2s; }
+.fold::after { content:""; position:absolute; left:50%; top:50%; width:0; height:0; margin:-3px 0 0 -6px;
+  border-left:6px solid transparent; border-right:6px solid transparent; border-top:6px solid var(--accent);
+  transition: transform .2s; }
+.fold:hover::before { border-color: var(--muted); }
+.fold.open::before { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.fold.open::after { transform: rotate(180deg); }
+.fold.active::before { background: color-mix(in srgb, var(--accent) 14%, var(--panel2)); }
+.more-panel { display:flex; flex-direction:column; gap:6px; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.more-panel select { align-self:flex-start; }
+.ptitle { font-family:var(--display); font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-top:6px; }
+.roles-panel { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:5px 11px; font-size:12.5px; cursor:pointer; white-space:nowrap; min-height:32px; }
+.chip.on { border-color: currentColor; }
+.chip:not(.on) { color: var(--muted) !important; opacity:.6; }
+.chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; background: currentColor; }
+label.tog { font-size:13px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; cursor:pointer; white-space:nowrap; }
+.level { padding: 2px 0; }
+.level-head { display:flex; gap:8px; align-items:baseline; font-size:14px; }
+.level input[type=range] { width:100%; margin:8px 0 2px; accent-color: var(--accent); height: 28px; }
+.level-ticks { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); }
+.level-ticks span { cursor:pointer; padding:2px 0; }
+.level-ticks span.on { color:var(--text); font-weight:600; }
+.legend { display:flex; gap:4px; align-items:center; font-size:11.5px; color:var(--muted); }
+.legend .key { flex:1; text-align:center; padding:0 4px; line-height:18px; font-size:10.5px; border:1px solid; border-radius:999px; white-space:nowrap; color:var(--muted); }
+.legend .key.lv { background: color-mix(in srgb, var(--lv) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--lv) 35%, var(--line)) !important; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap:12px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0; }
+.card .who { display:flex; gap:10px; align-items:center; margin-bottom:6px; }
+.card .who img, .card .who .noimg { width:40px; height:40px; border-radius:50%; object-fit:cover; background:var(--panel2); flex:none; }
+.card .name { font-weight:650; font-size:15.5px; }
+.sub { font-size:12.5px; color:var(--muted); }
+.kind { font-weight:600; }
+.unc-link { border-style:dashed !important; border-width:2px !important; border-color:#e0b800 !important; position:relative; }
+.unc-link:not(.revealed) { cursor:pointer; }
+.unc-link:not(.revealed) > * { filter:blur(3.5px); pointer-events:none; user-select:none; -webkit-user-select:none; }
+.unc-link:not(.revealed)::after { content:"uncredited"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#1a1600; background:#ffd60a;
+  box-shadow:0 0 0 1px #e0b800; border-radius:4px; padding:3px 8px; white-space:nowrap; pointer-events:none; }
+.unc-link > * { transition: filter .2s ease; }
+.unc-link .unc { display:none; }
+.unc { font-size:9.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#1a1600; background:#ffd60a;
+  box-shadow:0 0 0 1px #e0b800; border-radius:4px; padding:1px 5px; white-space:nowrap; vertical-align:1px; }
+.k-actor { color: var(--k-actor); } .k-director { color: var(--k-director); } .k-writer { color: var(--k-writer); }
+.k-dop { color: var(--k-dop); } .k-composer { color: var(--k-composer); }
+.hits { list-style:none; margin:0; padding:0; }
+.hits li { padding:8px 10px; margin-top:6px; border:1px solid var(--line); border-radius:8px; display:flex; gap:10px; align-items:flex-start; }
+.hits li img, .hits li .noimg { width:30px; height:45px; border-radius:3px; object-fit:cover; background:var(--panel2); flex:none; }
+.hits li .grow { flex:1; min-width:0; }
+.line1 { display:flex; gap:8px; align-items:baseline; justify-content:space-between; }
+.film { font-weight:600; }
+.film .y { color:var(--muted); font-weight:400; margin-left:4px; }
+.srcs { display:inline-flex; gap:4px; flex-wrap:wrap; align-items:center; margin-top:3px; }
+.src { font-size:11px; padding:1px 6px; border-radius:4px; background:var(--panel2); color:var(--muted); white-space:nowrap; max-width:200px; overflow:hidden; text-overflow:ellipsis; }
+.eye { color: var(--good); display:inline-flex; line-height:0; }
+.src.watchlist { color: var(--accent); }
+.film-card .head { display:flex; gap:10px; align-items:flex-start; margin-bottom:4px; }
+[data-go] { cursor:pointer; border-radius:8px; transition: background-color .12s; }
+.film-card .head[data-go] { margin:-6px -8px 4px; padding:6px 8px; }
+.head[data-go]:hover, .head[data-go]:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+li[data-go]:hover, li[data-go]:active { filter: brightness(1.15); }
+.film::after { content:" ›"; color:var(--muted); font-weight:400; }
+.film-card .head img, .film-card .head .noimg { width:40px; height:60px; border-radius:3px; object-fit:cover; background:var(--panel2); flex:none; }
+.film-card .head .grow { flex:1; min-width:0; }
+.via { padding:7px 0; border-top:1px dashed color-mix(in srgb, var(--lv, var(--line)) 45%, transparent); }
+.via { display:flex; gap:10px; align-items:flex-start; }
+.via .grow { flex:1; min-width:0; }
+.via .pname { font-weight:600; }
+.via .face { width:32px; height:32px; border-radius:50%; object-fit:cover; object-position:center 20%;
+  background: color-mix(in srgb, var(--text) 10%, transparent); flex:none; margin-top:2px; }
+.empty { color: var(--muted); padding:30px 0; text-align:center; }
+.nolinks { margin-top:20px; color: var(--muted); font-size:13px; }
+.nolinks summary { cursor:pointer; padding:6px 0; }
+.nolinks p { line-height:1.7; }
+.welcome { color: var(--muted); max-width: 640px; padding: 12px 0; }
+.welcome h3 { color: var(--text); }
+.welcome .lists { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.err { background: rgba(255,80,80,.12); border:1px solid rgba(255,80,80,.4); padding:10px 14px; border-radius:8px; }
+.tabs { display:flex; gap:4px; margin:4px 0 2px; border-bottom:1px solid var(--line); }
+.tabs a { text-decoration:none; color:var(--muted); font-family:var(--display); font-size:14px; font-weight:500; text-transform:uppercase; letter-spacing:.06em; padding:8px 10px 9px; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+.tabs a.on { color:var(--text); border-bottom-color:var(--accent); }
+body:not(.page-review) .search { display:none; }
+.pagehead { display:flex; align-items:baseline; gap:10px; margin:14px 0 10px; flex-wrap:wrap; }
+.pagehead h2 { margin:0; font-size:20px; }
+.bcard .head { display:flex; gap:10px; align-items:flex-start; margin:-6px -8px 6px; padding:6px 8px; }
+.bcard .head img, .bcard .head .noimg { width:46px; height:69px; border-radius:4px; object-fit:cover; background:var(--panel2); flex:none; }
+.bcard .head .grow { flex:1; min-width:0; }
+.bcard .rm { background:none; border:0; color:var(--muted); font-size:16px; cursor:pointer; padding:2px 6px; flex:none; }
+.qfilm .qvia { font-weight:400; color:var(--muted); font-size:12px; }
+.addbox { position:relative; margin-bottom:12px; }
+.addbox input, .trainbox input { width:100%; padding:10px 12px; font-size:16px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel); color:var(--text); outline:none; -webkit-appearance:none; appearance:none; }
+.addbox input:focus, .trainbox input:focus { border-color:var(--accent); }
+.pick { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; background:var(--panel); border:1px solid var(--line);
+  border-radius:10px; box-shadow:var(--shadow); max-height:50vh; overflow:auto; }
+.pick:empty { display:none; }
+.trainbox { position:relative; }
+.ttoprow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 0; }
+.ttop a { font-family:var(--display); font-size:15px; font-weight:500; text-transform:uppercase; letter-spacing:.06em; padding:7px 18px; color:var(--muted); text-decoration:none; min-height:36px; display:inline-flex; align-items:center; }
+.ttop a.on { background:var(--accent); color:#0f0f0f; }
+.tnav { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 4px; }
+.tsub { margin:0; }
+.tsub a { padding:7px 12px; font-size:13px; color:var(--muted); text-decoration:none; min-height:34px; display:inline-flex; align-items:center; }
+.tsub a.on { background:var(--panel2); color:var(--text); font-weight:600; }
+.big { font-size:17px; font-weight:700; margin-bottom:6px; }
+.fg-lib { color:var(--good); } .fg-miss { color:var(--bad); }
+.fghead { margin-top:10px; }
+.phero .grow { flex:1; min-width:0; }
+.toplink { align-self:flex-start; font-size:13px; color:var(--accent); text-decoration:none; white-space:nowrap; padding:4px 0; }
+.btn.showall { color:var(--muted); }
+.lkpost { width:46px; height:69px; border-radius:4px; object-fit:cover; flex:none; background:var(--panel2); }
+.lkface { width:34px; height:34px; border-radius:50%; object-fit:cover; object-position:center 20%; flex:none; background:var(--panel2); }
+.lkrow { display:flex; gap:12px; align-items:center; padding:8px 10px; margin-top:8px; border-radius:10px; background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--tier); cursor:pointer; }
+.lkvia { display:flex; align-items:center; gap:8px; margin-top:5px; font-size:13.5px; }
+.gtgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:14px 10px; margin-top:14px; }
+.gttile { text-decoration:none; color:var(--text); min-width:0; }
+.gttile[hidden] { display:none; }
+.gtposter { aspect-ratio:2/3; border-radius:6px; overflow:hidden; background:var(--panel2); border:1px solid var(--line); }
+.gtposter img { width:100%; height:100%; object-fit:cover; display:block; }
+.gtname { margin-top:5px; font-size:12.5px; font-weight:600; line-height:1.25; }
+.gtname .y, .gtfilm h2 .y { color:var(--muted); font-weight:400; }
+#gtnone { margin-top:14px; }
+#gtadd { margin-top:18px; }
+.pick.inline { position:static; box-shadow:none; max-height:none; margin-top:6px; }
+.gtback { display:inline-block; margin-top:12px; }
+.gtfilm { display:flex; gap:12px; align-items:center; margin:8px 0 6px; }
+.gtfilm .gtbig { width:56px; height:84px; }
+.gtfilm h2 { margin:0; font-size:22px; line-height:1.15; cursor:pointer; }
+.gtfilm .grow { flex:1; min-width:0; }
+.ttier { margin-top:18px; }
+.ttier h3 { margin:0 0 6px; color:var(--tier); }
+.tcast { background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--tier); border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+.tperson { display:flex; gap:10px; align-items:center; margin-bottom:6px; }
+.tperson .grow, .tplay .grow { flex:1; min-width:0; }
+.tplay { border-top:1px solid var(--line); }
+.tplay summary { display:flex; gap:9px; align-items:center; min-height:40px; cursor:pointer; list-style:none; font-size:14px; }
+.tplay summary::-webkit-details-marker { display:none; }
+.tplay .y { color:var(--muted); }
+.tdot { width:9px; height:9px; border-radius:50%; flex:none; }
+.chev { flex:none; border:5px solid transparent; border-top-color:var(--muted); border-bottom:0; transform:rotate(-90deg); transition:transform .15s; }
+.tplay[open] .chev { transform:none; }
+.tback { padding:2px 0 10px 18px; }
+.tback .ptitle { display:block; margin:0 0 5px; font-size:10.5px; }
+.tback .toplink { display:inline-block; margin-top:4px; }
+.tmore { display:block; padding-top:8px; border-top:1px solid var(--line); }
+.gtrm { flex:none; font-size:13px; color:var(--muted); }
+.lkwho { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; margin:18px 0 4px; }
+.lkwho img, .lkwho .noimg { width:96px; height:96px; border-radius:50%; object-fit:cover; object-position:center 20%; background:var(--panel2); box-shadow:var(--shadow); }
+.lkwho h2 { margin:0; font-size:22px; }
+.lkpair { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:440px; margin:16px auto 0; }
+.lkpick { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-top:14px; }
+@media (max-width:560px) { .lkpick { grid-template-columns:repeat(2, minmax(0, 1fr)); max-width:340px; margin-left:auto; margin-right:auto; } }
+.lkopt.dim { opacity:.4; }
+.lkmore { margin-top:10px; font-size:13px; color:var(--muted); text-align:center; }
+.startrow { display:flex; justify-content:center; margin:44px 0 40px; }
+.startrow .btn { padding:10px 34px; font-size:15px; }
+.filterbox { width:100%; margin:12px 0 2px; padding:10px 12px; font-size:16px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel); color:var(--text); outline:none; -webkit-appearance:none; appearance:none; }
+.filterbox:focus { border-color:var(--accent); }
+.pickrow { cursor:pointer; }
+.pickrow .rank { width:28px; text-align:right; color:var(--muted); font-size:12.5px; flex:none; font-variant-numeric:tabular-nums; }
+.tally { display:flex; gap:8px; margin:4px 0 12px; }
+.tile { flex:1; text-align:center; padding:8px 4px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-size:11.5px; color:var(--muted); }
+.tile b { display:block; font-family:var(--display); font-weight:500; font-size:24px; color:var(--text); line-height:1.2; }
+.tile b small { font-size:13px; color:var(--muted); font-weight:500; }
+.tile.lib b { color:var(--good); } .tile.miss b { color:var(--bad); }
+.glist { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+.guess { display:flex; gap:10px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+.guess img, .guess .noimg { width:30px; height:45px; border-radius:3px; object-fit:cover; background:var(--panel2); flex:none; }
+.guess .grow { flex:1; min-width:0; }
+.guess .tag { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; flex:none; color:var(--muted); text-align:right; }
+.guess .tag b { display:block; font-size:16px; letter-spacing:0; color:var(--text); }
+.guess.lib { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); }
+.guess.lib .tag { color:var(--good); }
+.guess.miss { opacity:.7; } .guess.miss .tag { color:var(--bad); }
+.guess:not([data-go]) .film::after { content:""; }
+.rounds { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:13px; color:var(--muted); }
+.rround { display:flex; gap:6px; align-items:baseline; cursor:pointer; padding:5px 8px; margin:0 -8px; border-radius:6px; }
+.rround:hover { background:var(--panel2); }
+.rround .grow::after { content:" ›"; color:var(--muted); }
+.rround .grow { flex:1; color:var(--text); }
+.rround b { min-width:34px; text-align:right; color:var(--text); }
+.fgvia span { opacity:.7; }
+.srow.study { text-decoration:none; color:inherit; align-items:center; }
+.srow.study .rank { width:28px; text-align:right; color:var(--muted); font-size:12.5px; flex:none; font-variant-numeric:tabular-nums; }
+.srow.study .face, .srow.study .noimg.face { width:44px; height:44px; border-radius:50%; object-position:center 20%; }
+.bar { height:6px; border-radius:3px; background:var(--panel2); overflow:hidden; margin:5px 0 3px; }
+.bar span { display:block; height:100%; background:var(--good); border-radius:3px; }
+.actions a.btn { text-decoration:none; color:inherit; display:inline-flex; align-items:center; justify-content:center; }
+.actions a.btn.primary { color:#0f0f0f; }
+.fdeck { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; margin-top:12px; }
+.fcard { cursor:pointer; min-width:0; }
+.fcard .fpost { aspect-ratio:2/3; border-radius:6px; overflow:hidden; background:var(--panel2); border:1px solid var(--line); }
+.fcard .fpost img { width:100%; height:100%; object-fit:cover; filter:blur(14px) brightness(.55); transform:scale(1.15); transition:filter .25s, transform .25s; }
+.fcard .ftitle { margin-top:5px; font-size:12.5px; font-weight:600; line-height:1.25; }
+.fcard .ftitle span { background:var(--text); color:transparent; border-radius:3px; box-decoration-break:clone; -webkit-box-decoration-break:clone; transition:background .2s, color .2s; }
+.fcard .sub { font-size:11.5px; margin-top:2px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.fcard.shown .fpost img { filter:none; transform:none; }
+.fcard.shown .ftitle span { background:none; color:var(--text); }
+.fcard.known { opacity:.55; }
+.fcard.shown { opacity:1; }
+.fcard.shown:not(.peeked) .fpost { border:2px solid var(--tier, var(--good)); }
+.fcard.peeked .ftitle span { color:var(--muted); }
+.fdeck.outside { margin:6px 0 4px; }
+.fcard .fpost { position:relative; }
+.fcard.uncard .fpost::after { content:""; position:absolute; inset:0; pointer-events:none; transition:opacity .25s;
+  background: repeating-linear-gradient(135deg, rgba(255, 205, 40, .16) 0 6px, rgba(255, 205, 40, .34) 6px 8px),
+              repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 205, 40, .22) 6px 8px); }
+.fcard.uncard:not(.shown) .ftitle span { background:#d9b23a; }
+.fcard.uncard.shown .fpost::after { opacity:0; }
+.fcard .uncnote { color:#c9a200; }
+.fcard:not(.shown) .uncnote { display:none; }
+.roundline { font-size:14px; color:var(--muted); margin:2px 0 4px; }
+.roundline b { color:var(--text); }
+.fdeck.outside .fcard.shown .fpost { border:2px solid var(--tier); box-shadow:none; }
+.fgother { margin-top:16px; }
+.fgother summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; padding:4px 0; }
+.fgother summary::-webkit-details-marker { display:none; }
+.fgother summary::before { content:""; border:5px solid transparent; border-top-color:var(--accent); border-bottom:0; transform:rotate(-90deg); transition:transform .15s; }
+.fgother[open] summary::before { transform:none; }
+.fgother summary .sub { text-transform:none; letter-spacing:0; }
+.rhead { display:flex; align-items:baseline; justify-content:space-between; }
+.linkbtn { background:none; border:0; color:var(--accent); font-size:12px; cursor:pointer; padding:2px 0; text-transform:none; letter-spacing:0; }
+.actions { display:flex; gap:8px; margin-top:12px; }
+.actions .btn { flex:1; text-align:center; }
+.btn.primary { background:var(--accent); color:#0f0f0f; border-color:var(--accent); font-family:var(--display); font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+@media (max-width: 640px) {
+  .tabs { margin: 4px -16px 2px; padding: 0 10px; overflow-x:auto; scrollbar-width:none; }
+  .tabs a { padding:8px 8px 9px; font-size:13.5px; }
+  body { font-size: 14.5px; }
+  .movie img { width: 64px; }
+  .movie h2 { font-size: 20px; }
+  .grid { grid-template-columns: 1fr; gap: 10px; }
+  .card { padding: 10px 12px; }
+  .row.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .row.scroll::-webkit-scrollbar { display: none; }
+  select { max-width: none; width: 100%; min-width: 0; }
+  .btn .long { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>cine<span>train</span></h1>
+  </header>
+  <nav class="tabs" id="tabs">
+    <a href="#/" data-page="review">Review</a>
+    <a href="#/train" data-page="train">Train</a>
+  </nav>
+
+  <div class="search">
+    <div class="srch">
+      <div class="box"><input id="q" type="search" enterkeyhint="search" placeholder="Movie" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="box pbox"><input id="pq" type="search" enterkeyhint="search" placeholder="Person" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="dropdown" id="dd"></div>
+    </div>
+  </div>
+
+  <main id="main"></main>
+</div>
+
+<script src="local.js"></script>
+<script>
+const IMG = (s, w = "w154") => s ? `https://image.tmdb.org/t/p/${w}${s}` : "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const KIND_ORDER = ["actor", "director", "writer", "dop", "composer"];
+const PREFS = "cinetrain:prefs:v4";
+let LIB = null, KINDS = {}, current = null;
+const state = {
+  view: "film",
+  sort: "billing",
+  source: "all",
+  level: 2,
+};
+try {
+  const p = JSON.parse(localStorage.getItem(PREFS) || "{}");
+  const migrate = p.sort === "links" && !localStorage.getItem("cinetrain:billing-default");
+  if (migrate) delete p.sort;
+  localStorage.setItem("cinetrain:billing-default", "1");
+  Object.assign(state, p);
+  if (migrate) savePrefs();
+} catch {}
+function savePrefs() { try { localStorage.setItem(PREFS, JSON.stringify(state)); } catch {} }
+let rolesOpen = false;
+const server = (path, opts) => window.cinetrainLocal ? window.cinetrainLocal(path, opts) : fetch(path, opts);
+async function api(path) {
+  const r = await server(path);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const PROM = { director: 1, writer: .45, composer: .3, dop: .25 };
+const billProm = o => o < 3 ? 1 : o < 6 ? .85 : o < 12 ? .7 : o < 25 ? .55 : .4;
+const fameProm = pop => pop >= 8 ? .8 : pop >= 4 ? .65 : pop >= 2 ? .5 : 0;
+const UNCREDITED = /\(?\buncredited\b\)?/i;
+const isUncredited = r => r.k === "actor" && UNCREDITED.test(r.d || "");
+const allUnc = roles => roles.length > 0 && roles.every(isUncredited);
+const uncClass = (...sides) => sides.some(allUnc) ? " unc-link" : "";
+function prominence(roles, pop = 0) {
+  let best = 0;
+  for (const r of roles) {
+    const v = isUncredited(r) ? .3 : r.k === "actor" ? Math.max(billProm(r.o ?? 99), fameProm(pop)) : PROM[r.k] || 0;
+    if (v > best) best = v;
+  }
+  return best;
+}
+function linkScore(person, movieRoles, film, filmRoles) {
+  if (allUnc(movieRoles) || allUnc(filmRoles)) return Math.min(OB_CUTS[0] - 0.05, linkRaw(person, movieRoles, film, filmRoles));
+  return linkRaw(person, movieRoles, film, filmRoles);
+}
+function linkRaw(person, movieRoles, film, filmRoles) {
+  const a = prominence(movieRoles, person.pop || 0), b = prominence(filmRoles, person.pop || 0);
+  return Math.log10(1 + (film.votes || 0))
+       + 0.6 * (Math.log10(1 + (person.pop || 0)) - 0.5)
+       + 1.2 * (Math.min(a, b) - 1) + 0.3 * (Math.max(a, b) - 1);
+}
+const OB_LABELS = ["deep cut", "obscure", "middling", "known", "obvious"];
+const OB_CUTS = [2.75, 3.4, 3.9, 4.35];
+const obLevel = s => OB_CUTS.filter(c => s >= c).length + 1;
+const lvClass = s => `lv lv-${obLevel(s)}`;
+const legendHTML = () => `<div class="legend">${OB_LABELS.map((l, i) => `<span class="key lv lv-${i + 1}">${l}</span>`).join("")}</div>`;
+const byBilling = (a, b) => (a.bill - b.bill) || ((a.bill2 ?? 0) - (b.bill2 ?? 0)) || (b.n || 1) - (a.n || 1);
+const uncLast = (a, b) => (a.unc ? 1 : 0) - (b.unc ? 1 : 0);
+const byTier = (a, b, obvious) => { const d = obvious ? -1 : 1;
+  return d * (obLevel(a.score) - obLevel(b.score)) || uncLast(a, b) || d * (a.score - b.score); };
+const byScore = (a, b, obvious) => {
+  if (level().top !== Infinity) return obvious ? b.score - a.score : a.score - b.score;
+  const d = obvious ? -1 : 1;
+  return d * (obLevel(a.score) - obLevel(b.score)) || uncLast(a, b)
+      || d * ((b.bill - a.bill) || ((b.bill2 ?? 0) - (a.bill2 ?? 0)))
+      || d * (a.score - b.score);
+};
+const bySort = (a, b) =>
+  state.sort === "obscure" ? byScore(a, b, false) :
+  state.sort === "obvious" ? byScore(a, b, true) :
+  state.sort === "billing" ? byBilling(a, b) :
+  (b.n || 1) - (a.n || 1) || b.score - a.score;
+const CREW_RANK = { director: 1000, composer: 1001, writer: 1002, dop: 1003 };
+const billOf = roles => Math.min(...roles.map(r => r.k === "actor" ? (r.o ?? 999) : CREW_RANK[r.k] ?? 2000));
+async function loadLibrary() {
+  LIB = await api("/api/library");
+  KINDS = LIB.kinds;
+  LIB.films.forEach((f, i) => { f.i = i; f.key = norm(f.name) + " " + norm(f.title || ""); });
+}
+const norm = s => (s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, "");
+const EYE = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="watched"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/></svg>`;
+const shortList = name => name.split(/ \| | - /)[0].trim() || name;
+function srcTags(f) {
+  const out = [];
+  for (const s of f.src) {
+    if (s === "watched") out.push(`<span class="eye" title="watched">${EYE}</span>`);
+    else if (s === "watchlist") out.push(`<span class="src watchlist">watchlist</span>`);
+    else out.push(`<span class="src" title="${esc(s.slice(5))}">${esc(shortList(s.slice(5)))}</span>`);
+  }
+  return `<span class="srcs">${out.join("")}</span>`;
+}
+function passesSource(f) {
+  const s = state.source;
+  if (s === "all") return true;
+  if (s === "lists") return f.src.some(x => x.startsWith("list:"));
+  return f.src.includes(s);
+}
+let searchTimer, searchSeq = 0, ddItems = [], ddActive = -1, ddMode = "movie";
+const BOXES = { movie: "#q", person: "#pq" };
+for (const [mode, sel] of Object.entries(BOXES)) {
+  const other = $(mode === "movie" ? "#pq" : "#q");
+  $(sel).addEventListener("input", e => {
+    clearTimeout(searchTimer);
+    ddMode = mode;
+    other.value = "";
+    const q = e.target.value.trim();
+    if (!q) return closeDD();
+    renderDD(q, null);
+    searchTimer = setTimeout(() => remoteSearch(q), mode === "person" ? 120 : 250);
+  });
+  $(sel).addEventListener("keydown", e => {
+    if (e.key === "Escape") return closeDD();
+    if (!ddItems.length) return;
+    if (e.key === "ArrowDown") { ddActive = Math.min(ddItems.length - 1, ddActive + 1); paintActive(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { ddActive = Math.max(0, ddActive - 1); paintActive(); e.preventDefault(); }
+    else if (e.key === "Enter") { const it = ddItems[Math.max(0, ddActive)]; if (it) choose(it); e.preventDefault(); }
+  });
+}
+document.addEventListener("click", e => { if (!e.target.closest(".search")) closeDD(); });
+async function remoteSearch(q) {
+  const seq = ++searchSeq, mode = ddMode;
+  try {
+    const res = await api((mode === "person" ? "/api/people?all=1&q=" : "/api/search?q=") + encodeURIComponent(q));
+    if (seq === searchSeq && $(BOXES[mode]).value.trim() === q) renderDD(q, res);
+  } catch (err) { if (seq === searchSeq) renderDD(q, [], err.message); }
+}
+function renderDD(q, remote, error) {
+  const dd = $("#dd");
+  ddItems = [];
+  let html = "";
+  if (error) html += `<div class="dd-item">${esc(error)}</div>`;
+  else if (!remote) html += `<div class="dd-item" style="color:var(--muted)">searching…</div>`;
+  else {
+    if (!remote.length) html += `<div class="dd-item" style="color:var(--muted)">${ddMode === "person" ? "nobody by that name" : "no results"}</div>`;
+    for (const r of remote) {
+      ddItems.push({ id: r.id, mode: ddMode });
+      html += ddMode === "person" ? personRow(ddItems.length - 1, r)
+        : ddRow(ddItems.length - 1, r.poster, r.title, r.year, r.original_title !== r.title ? r.original_title : "", r.inLibrary);
+    }
+  }
+  dd.innerHTML = html;
+  dd.classList.add("open");
+  ddActive = ddItems.length ? 0 : -1;
+  paintActive();
+  dd.querySelectorAll(".dd-item[data-i]").forEach(el => el.addEventListener("click", () => choose(ddItems[+el.dataset.i])));
+}
+function ddRow(i, poster, title, year, orig, inLib) {
+  return `<div class="dd-item" data-i="${i}">${poster ? `<img src="${IMG(poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+    <div><div class="t">${esc(title)}<span class="y">${esc(year || "")}</span>${inLib ? `<span class="lib-dot">yours</span>` : ""}</div>
+    ${orig ? `<div class="o">${esc(orig)}</div>` : ""}</div></div>`;
+}
+function personRow(i, r) {
+  return `<div class="dd-item" data-i="${i}">${r.img ? `<img class="face" src="${IMG(r.img, "w92")}" loading="lazy" alt="">` : `<div class="noimg face"></div>`}
+    <div><div class="t">${esc(r.name)}</div>
+    <div class="o">${r.films ? `${r.films} of your film${r.films === 1 ? "" : "s"}` : "none of your films"}${r.kinds.length ? ` · ${r.kinds.map(k => kindName(k)).join(", ")}` : ""}</div></div></div>`;
+}
+function paintActive() { document.querySelectorAll(".dd-item[data-i]").forEach(el => el.classList.toggle("active", +el.dataset.i === ddActive)); }
+function closeDD() { $("#dd").classList.remove("open"); ddItems = []; }
+function choose(it) {
+  closeDD();
+  for (const sel of Object.values(BOXES)) { $(sel).value = ""; $(sel).blur(); }
+  location.hash = (it.mode === "person" ? "#/person/" : "#/movie/") + it.id;
+}
+window.addEventListener("hashchange", route);
+function setPage(page) {
+  document.body.className = "page-" + page;
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.page === page));
+}
+async function route() {
+  const h = location.hash;
+  if (h.startsWith("#/starters") || h.startsWith("#/popular")) return location.replace("#/train/" + h.slice(2));
+  if (h.startsWith("#/train/cards")) return location.replace("#/train/connect");
+  if (h.startsWith("#/train/popular") || h.startsWith("#/popular")) return location.replace("#/train/traps");
+  if (h.startsWith("#/train/links")) {
+    const m = h.split("/")[3];
+    return location.replace(m === "pair" ? "#/train/connect" : m === "match" || m === "pick" ? "#/train/match" : "#/train/traps");
+  }
+  const page = h.startsWith("#/train") ? "train" : "review";
+  setPage(page);
+  if (page === "train") {
+    closeSheet();
+    const tm = h.match(/^#\/train\/traps\/(\d+)(?:\/person\/(\d+))?$/);
+    if (tm && $(`#lkbody[data-trap="${tm[1]}"]`)) {
+      if (tm[2]) openPerson(+tm[2], await trapMovie(+tm[1]));
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    const sec = trainSection();
+    if (sec === "study") { const m = h.match(/^#\/train\/study\/(\d+)/); return m ? renderDeck(+m[1]) : renderStudy(); }
+    if (h.startsWith("#/train/test/")) {
+      const id = +h.split("/")[3]; fg = null; history.replaceState(null, "", "#/train/test");
+      $("#main").innerHTML = trainNav("names") + `<div id="fgbody"></div>`;
+      return fgPlay(id);
+    }
+    if (sec === "connect" || sec === "match" || sec === "traps") return renderLinks();
+    return sec === "names" ? renderNames() : renderBoard(sec);
+  }
+  const pm = h.match(/^#\/person\/(\d+)/);
+  if (pm) { closeSheet(); return showPersonPage(+pm[1]); }
+  const m = h.match(/^#\/movie\/(\d+)(?:\/person\/(\d+))?/);
+  if (!m) { closeSheet(); return current ? render() : renderWelcome(); }
+  const id = +m[1], pid = m[2] ? +m[2] : null;
+  if (!current || current.movie.id !== id) { closeSheet(); await lookup(id); }
+  else if (!$("#main .movie")) render();
+  if (pid) openPerson(pid); else closeSheet();
+}
+async function lookup(id) {
+  $("#main").innerHTML = `<div class="empty">Looking up connections…</div>`;
+  try {
+    current = await getMovie(id);
+  } catch (err) {
+    $("#main").innerHTML = `<div class="err">Couldn't load that film: ${esc(err.message)}</div>`;
+    return;
+  }
+  render();
+  window.scrollTo({ top: 0 });
+}
+const LEVELS = [
+  { name: "Amateur",  kinds: ["actor"],                                      top: 3,
+    hint: "actors (top 3 billed)" },
+  { name: "Cracked",  kinds: ["actor", "director"],                          top: 5,
+    hint: "actors (top 5 billed), directors" },
+  { name: "Pro",      kinds: ["actor", "director", "composer"],              top: 10,
+    hint: "actors (top 10 billed), directors, composers" },
+  { name: "God mode", kinds: ["actor", "director", "composer", "writer", "dop"], top: Infinity,
+    hint: "anyone in the cast (uncredited too), directors, composers, writers, cinematographers" },
+];
+const DEFAULT_LEVEL = 2;
+const level = () => LEVELS[Math.min(LEVELS.length - 1, Math.max(0, state.level | 0))];
+const uncOk = r => level().top === Infinity || !isUncredited(r);
+const actorOk = r => r.k !== "actor" || ((r.o ?? 999) < level().top && uncOk(r));
+const roleOk = r => level().kinds.includes(r.k) && actorOk(r);
+function filteredPeople(data = current, allSources = false, anyBilling = false) {
+  const out = [];
+  const ok = film => allSources || passesSource(film);
+  for (const p of data.people) {
+    const roles = p.roles.filter(roleOk);
+    if (!roles.length) continue;
+    const hits = [];
+    for (const h of p.hits) {
+      const film = LIB.films[h.f];
+      const hr = h.roles.filter(anyBilling ? r => level().kinds.includes(r.k) && uncOk(r) : roleOk);
+      if (!film || !hr.length || !ok(film)) continue;
+      hits.push({ film, roles: hr, score: linkScore(p, roles, film, hr), bill: billOf(hr), unc: !!uncClass(hr, roles) });
+    }
+    hits.sort(bySort);
+    const score = hits.length ? Math.max(...hits.map(h => h.score)) : 0;
+    out.push({ ...p, roles, hits, score, n: hits.length, bill: billOf(roles) });
+  }
+  return out;
+}
+const kindName = k => KINDS[k].toLowerCase();
+function rolesText(roles) {
+  return roles.slice().sort((a, b) => KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(b.k))
+    .map(r => {
+      const unc = isUncredited(r), d = unc ? r.d.replace(UNCREDITED, "").replace(/\s+/g, " ").trim() : r.d;
+      return `<span class="kind k-${r.k}">${kindName(r.k)}</span>${d ? ` · ${esc(d)}` : ""}${unc ? ` <span class="unc">uncredited</span>` : ""}`;
+    }).join(", ");
+}
+const filmTitle = f => `<span class="film">${esc(f.name)}<span class="y">${esc(f.year)}</span></span>`;
+function render() {
+  redraw = () => render();
+  const m = current.movie;
+  const people = filteredPeople();
+  const linked = people.filter(p => p.hits.length);
+  const self = current.libIndex != null ? LIB.films[current.libIndex] : null;
+  let html = `<div class="movie">
+    ${m.poster ? `<img src="${IMG(m.poster)}" alt="">` : ""}
+    <div>
+      <h2>${esc(m.title)} <span class="y">${esc(m.year || "")}</span></h2>
+      ${m.original_title && m.original_title !== m.title ? `<div class="orig">${esc(m.original_title)}</div>` : ""}
+      ${self ? `<div class="inlib">${srcTags(self)}</div>` : ""}
+    </div></div>
+    ${quickSummary(linked)}`;
+  html += controlsHTML();
+  const shown = state.view === "film" ? linked : filteredPeople(current, false, true).filter(p => p.hits.length);
+  if (!shown.length) html += `<div class="empty">No connections to your films with these filters.</div>`;
+  else html += state.view === "film" ? filmView(shown) : personView(shown);
+  const unlinked = people.filter(p => !p.hits.length);
+  if (unlinked.length) {
+    const filtered = state.source !== "all" || state.level !== LEVELS.length - 1;
+    html += `<details class="nolinks"><summary>${unlinked.length} credited ${unlinked.length === 1 ? "person" : "people"} with no link to your films${filtered ? " (with these filters)" : ""}</summary><p>${
+      unlinked.map(p => `${esc(p.name)} <span style="opacity:.7">(${p.roles.map(r => kindName(r.k)).join(", ")})</span>`).join(" · ")}</p></details>`;
+  }
+  $("#main").innerHTML = html;
+  bindControls();
+}
+function quickSummary(linked) {
+  const order = p => Math.min(...p.roles.filter(r => r.k === "actor").map(r => r.o ?? 999));
+  const lead = linked.filter(p => p.roles.some(r => r.k === "actor")).sort((a, b) => order(a) - order(b))[0];
+  const directorsAllowed = level().kinds.includes("director");
+  const directors = current.people.filter(p => p.roles.some(r => r.k === "director")).slice(0, 2)
+    .map(d => linked.find(p => p.id === d.id) || { ...d, hits: [] });
+  const rows = [];
+  if (lead) rows.push({ p: lead, label: order(lead) === 0 ? "Lead" : `Billed #${order(lead) + 1}` });
+  for (const d of directorsAllowed ? directors : []) {
+    const same = lead && d.id === lead.id;
+    if (same) { rows[0].label += " & director"; continue; }
+    rows.push({ p: d, label: "Director", note: !d.hits.length ? "no links to your films" : "" });
+  }
+  if (!rows.length) return "";
+  return `<div class="quick">${rows.map(({ p, label, note }) => {
+    const deep = note ? [] : p.hits.filter(h => !uncClass(h.roles, p.roles)).sort((a, b) => a.score - b.score).slice(0, 2);
+    return `<div class="qrow">
+      <span class="qlabel">${label}:</span>
+      ${p.img ? `<img class="face" data-person="${p.id}" src="${IMG(p.img, "w92")}" alt="">` : `<div class="face" data-person="${p.id}"></div>`}
+      <div class="grow"><div><b class="pl" data-person="${p.id}">${esc(p.name)}</b> ${note ? `<span class="sub"> · ${note}</span>` : ""}</div>
+        ${deep.length ? `<div class="qfilms">${deep.map(h => `<span class="qfilm ${lvClass(h.score)}" data-go="${h.film.tmdb}">${esc(h.film.name)} <span class="y">${esc(h.film.year)}</span></span>`).join("")}</div>` : ""}
+      </div></div>`;
+  }).join("")}</div>`;
+}
+function filmView(linked) {
+  const films = new Map();
+  for (const p of linked) for (const h of p.hits) {
+    if (!films.has(h.film.i)) films.set(h.film.i, { film: h.film, via: [] });
+    films.get(h.film.i).via.push({ p, roles: h.roles, score: h.score, bill: p.bill, bill2: h.bill, unc: h.unc });
+  }
+  const rows = [...films.values()].map(r => {
+    const best = r.via.reduce((a, v) => (v.bill - a.bill || v.bill2 - a.bill2) < 0 ? v : a);
+    return { ...r, n: r.via.length, score: Math.max(...r.via.map(v => v.score)), bill: best.bill, bill2: best.bill2, unc: r.via.every(v => v.unc) };
+  }).sort(bySort);
+  return `<div class="grid">${rows.map(({ film, via, score }) => {
+    via.sort(bySort);
+    return `<div class="card film-card ${lvClass(score)}${via.every(v => uncClass(v.roles, v.p.roles)) ? " unc-link" : ""}">
+      <div class="head" data-go="${film.tmdb}">${film.poster ? `<img src="${IMG(film.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+        <div class="grow"><div class="line1">${filmTitle(film)}</div>${srcTags(film)}</div></div>
+      ${via.map(v => `<div class="via">
+          ${v.p.img ? `<img class="face" data-person="${v.p.id}" src="${IMG(v.p.img, "w92")}" loading="lazy" alt="">` : `<div class="face" data-person="${v.p.id}"></div>`}
+          <div class="grow">
+            <div class="line1"><span class="pname pl" data-person="${v.p.id}">${esc(v.p.name)}</span></div>
+            <div class="sub">here: ${rolesText(v.roles)}</div>
+            <div class="sub">in ${esc(current.movie.title)}: ${rolesText(v.p.roles)}</div>
+          </div>
+        </div>`).join("")}
+    </div>`;
+  }).join("")}</div>`;
+}
+function personView(linked) {
+  return `<div class="grid">${linked.slice().sort(byBilling).map(p => `<div class="card">
+    <div class="who" data-person="${p.id}">${p.img ? `<img src="${IMG(p.img, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div style="min-width:0"><div class="name pl">${esc(p.name)}</div>
+      <div class="sub">${rolesText(p.roles)} · ${p.hits.length} film${p.hits.length > 1 ? "s" : ""}</div></div></div>
+    <ul class="hits">${p.hits.slice().sort((a, b) => byScore(a, b, state.sort === "obvious")).map(h => `<li data-go="${h.film.tmdb}" class="${lvClass(h.score)}${uncClass(h.roles)}">
+      ${h.film.poster ? `<img src="${IMG(h.film.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><div class="line1">${filmTitle(h.film)}</div>
+      <div class="sub">${rolesText(h.roles)}</div>${srcTags(h.film)}</div></li>`).join("")}</ul>
+  </div>`).join("")}</div>`;
+}
+let redraw = () => render();
+function controlsHTML(withView = true) {
+  const opt = (v, l) => `<option value="${esc(v)}" ${state.source === v ? "selected" : ""}>${esc(l)}</option>`;
+  const lists = LIB.lists.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const seg = (ctl, opts, cur) => `<div class="seg" data-ctl="${ctl}">${opts.map(([v, l, tip]) =>
+    `<button data-v="${v}" class="${cur === v ? "on" : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${l}</button>`).join("")}</div>`;
+  return `<div class="controls">
+    ${withView ? `<div class="row">
+      ${seg("view", [["film", "By movie"], ["person", "By connection"]], state.view)}
+    </div>` : ""}
+    ${foldLine()}
+    ${rolesOpen ? rolesPanel(seg, `<select id="source">
+      ${opt("all", "Everything")}${opt("watched", "Watched")}${opt("watchlist", "Watchlist")}${opt("lists", "Any list")}
+      <optgroup label="Lists">${lists.map(l => opt("list:" + l.name, l.name)).join("")}</optgroup>
+    </select>`) : ""}
+  </div>`;
+}
+function foldLine() {
+  const changed = state.level !== DEFAULT_LEVEL || state.sort !== "billing" || state.source !== "all";
+  return `<button class="fold ${changed ? "active" : ""} ${rolesOpen ? "open" : ""}" aria-label="More options" aria-expanded="${rolesOpen}"></button>`;
+}
+function rolesPanel(seg, sourceSelect) {
+  return `<div class="more-panel">
+    <div class="ptitle">Lists</div>
+    ${sourceSelect}
+    <div class="ptitle">Difficulty</div>
+    <div class="row">${seg("level", LEVELS.map((l, i) => [i, l.name, l.hint]), state.level)}</div>
+    <div class="ptitle">Sort</div>
+    <div class="row">${seg("sort", [["obscure", "Obscure"], ["obvious", "Obvious"], ["links", "Links"]], state.sort)}</div>
+    <div style="margin-top:16px">${legendHTML()}</div>
+  </div>`;
+}
+function bindControls() {
+  document.querySelector(".fold").onclick = () => { rolesOpen = !rolesOpen; redraw(); };
+  document.querySelectorAll('[data-ctl="level"] button').forEach(b => b.onclick = () => { state.level = +b.dataset.v; update(); });
+  document.querySelectorAll('[data-ctl="view"] button').forEach(b => b.onclick = () => { state.view = b.dataset.v; update(); });
+  document.querySelectorAll('[data-ctl="sort"] button').forEach(b => b.onclick = () => {
+    state.sort = state.sort === b.dataset.v ? "billing" : b.dataset.v; update(); });
+  if ($("#source")) $("#source").onchange = e => { state.source = e.target.value; update(); };
+}
+function update() { savePrefs(); redraw(); }
+function renderWelcome() {
+  current = null;
+  $("#main").innerHTML = "";
+}
+const MOVIES = new Map();
+function getMovie(id) {
+  if (!MOVIES.has(id)) MOVIES.set(id, api("/api/movie/" + id).catch(e => { MOVIES.delete(id); throw e; }));
+  return MOVIES.get(id);
+}
+function linksFor(data) {
+  const out = [];
+  for (const p of filteredPeople(data, true)) for (const h of p.hits) out.push({ p, ...h });
+  return out;
+}
+async function inBatches(items, n, fn) {
+  const q = items.slice();
+  await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); }));
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const BOARD_INFO = {
+  starters: { title: "Starters", sub: "" },
+  popular:  { title: "Most played", sub: "Season 9" },
+};
+async function boardItems(page) {
+  if (page === "starters") return api("/api/starters");
+  const b = await api("/api/board/popular");
+  return b.items || [];
+}
+async function renderBoard(page) {
+  const info = BOARD_INFO[page];
+  const head = trainNav(page) + `<div class="pagehead"><h2>${info.title}</h2>${info.sub ? `<span class="sub">${info.sub}</span>` : ""}</div>`;
+  $("#main").innerHTML = head + `<div class="empty">Loading…</div>`;
+  let items;
+  try { items = await boardItems(page); }
+  catch (err) { $("#main").innerHTML = head + `<div class="err">Couldn't load: ${esc(err.message)}</div>`; return; }
+  if (!document.body.classList.contains("page-train") || trainSection() !== page) return;
+  $("#main").innerHTML = head
+    + (page === "popular" ? `<div class="addbox"><input id="addq" type="search" placeholder="Add a movie" autocomplete="off" autocorrect="off" spellcheck="false"><div class="pick" id="addpick"></div></div>` : "")
+    + `<div class="grid">${items.map(it => `<div class="card bcard" id="b-${it.tmdb}">
+        <div class="head" data-go="${it.tmdb}">
+          ${it.poster ? `<img src="${IMG(it.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+          <div class="grow"><div class="film">${esc(it.title)}<span class="y">${esc(it.year)}</span></div>
+            ${it.plays ? `<div class="sub">${Number(it.plays).toLocaleString()} plays</div>` : ""}</div>
+          ${page === "popular" ? `<button class="rm" data-rm="${it.tmdb}" aria-label="Remove">✕</button>` : ""}
+        </div>
+        <div class="bbody sub">…</div>
+      </div>`).join("")}</div>`
+    + (items.length ? "" : `<div class="empty">Nothing here yet.</div>`);
+  if (page === "popular") bindAdd();
+  await inBatches(items, 4, async it => {
+    const el = $(`#b-${it.tmdb} .bbody`);
+    try {
+      const links = linksFor(await getMovie(it.tmdb));
+      if (!el) return;
+      const chips = boardPicks(links.filter(l => !uncClass(l.roles, l.p.roles)));
+      el.className = "bbody";
+      el.innerHTML = chips.length
+        ? `<div class="qfilms">${chips.map(l => `<span class="qfilm lv lv-${filmTier(l.film)}" data-go="${l.film.tmdb}">${esc(l.film.name)} <span class="y">${esc(l.film.year)}</span> <span class="qvia">· ${esc(l.p.name)}</span></span>`).join("")}</div>`
+        : `<span class="sub">No links at ${level().name}</span>`;
+    } catch { if (el) el.textContent = "Couldn't load"; }
+  });
+}
+function boardPicks(links) {
+  const best = new Map();
+  for (const l of links) if (!best.has(l.film.i) || l.score > best.get(l.film.i).score) best.set(l.film.i, l);
+  const byTier = t => [...best.values()].filter(l => filmTier(l.film) === t).sort((a, b) => b.score - a.score);
+  const used = new Set(), people = new Set(), out = [];
+  const take = (tiers, n) => {
+    for (const fresh of [true, false])
+      for (const t of tiers) for (const l of byTier(t)) {
+        if (n <= 0) return;
+        if (used.has(l.film.i) || (fresh && people.has(l.p.id))) continue;
+        used.add(l.film.i); people.add(l.p.id); out.push(l); n--;
+      }
+  };
+  take([2, 1], 2);
+  take([3, 4, 2, 1], 1);
+  if (out.length < 3) take([4, 5], 3 - out.length);
+  return out;
+}
+function bindAdd(after = () => renderBoard("popular"), skip = null) {
+  const input = $("#addq"), pick = $("#addpick");
+  let t, seq = 0;
+  input.oninput = () => {
+    clearTimeout(t);
+    const q = input.value.trim();
+    if (!q) { pick.innerHTML = ""; return; }
+    t = setTimeout(async () => {
+      const my = ++seq;
+      const res = (await api("/api/search?q=" + encodeURIComponent(q)).catch(() => [])).filter(r => !skip?.has(r.id));
+      if (my !== seq) return;
+      pick.innerHTML = res.map((r, i) => ddRow(i, r.poster, r.title, r.year, "", r.inLibrary)).join("");
+      pick.querySelectorAll(".dd-item").forEach((el, i) => el.onclick = async () => {
+        const r = res[i];
+        await server("/api/board/popular", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ add: { tmdb: r.id, title: r.title, year: r.year, poster: r.poster } }) });
+        after();
+      });
+    }, 250);
+  };
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async e => {
+    e.stopPropagation(); e.preventDefault();
+    await server("/api/board/popular", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ remove: +b.dataset.rm }) });
+    b.closest(".card")?.remove();
+    lkBoards = null;
+  });
+}
+const TRAIN_TABS = [
+  ["Actor", "#/train", [[["study", "Study", "#/train"], ["connect", "Connect", "#/train/connect"], ["match", "Match", "#/train/match"]],
+                        [["names", "Test", "#/train/test"]]]],
+  ["Film", "#/train/traps", [[["traps", "Traps", "#/train/traps"], ["starters", "Starters", "#/train/starters"]]]],
+];
+const trainSection = () => {
+  const m = location.hash.match(/^#\/train\/(starters|study|test|connect|match|traps)/);
+  return !m ? "study" : m[1] === "test" ? "names" : m[1];
+};
+const trainNav = cur => {
+  const tab = TRAIN_TABS.find(t => t[2].flat().some(([v]) => v === cur)) || TRAIN_TABS[0];
+  const level = tab === TRAIN_TABS[0] ? `<div class="seg tlevel" data-ctl="trlevel">${FG_LEVELS.map(([v, l]) =>
+    `<button data-v="${v}" class="${fgHist.mode === v ? "on" : ""}">${l}</button>`).join("")}</div>` : "";
+  return `<div class="ttoprow"><nav class="seg ttop">${TRAIN_TABS.map(t => `<a href="${t[1]}" class="${t === tab ? "on" : ""}">${t[0]}</a>`).join("")}</nav>${level}</div>
+    <div class="tnav">${tab[2].map(group => `<nav class="seg tsub">${group.map(([v, l, href]) =>
+      `<a href="${href}" class="${cur === v ? "on" : ""}">${l}</a>`).join("")}</nav>`).join("")}</div>`;
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest?.('[data-ctl="trlevel"] button');
+  if (!b || fgHist.mode === b.dataset.v) return;
+  fgHist.mode = b.dataset.v; saveFg(); fgNextUp = null; lk.pair = lk.match = null;
+  b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  if (trainSection() === "names") {
+    if (fg && !fg.done) { fg = null; fgStart(); } else { fg = null; drawStart(); }
+  } else if (location.hash.includes("/study/")) location.hash = "#/train";
+  else route();
+});
+const FG_MIN_FILMS = 10;
+const FG_LEVELS = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
+const FG_TIER_PTS = [5, 4, 3, 2, 1];
+const FG_LINK_BONUS = 2, FG_MISS = -1;
+const FG_MISSED_MIN_VOTES = 100;
+function fgPoints(credit) {
+  const score = linkScore(fg.person, credit.roles, { votes: credit.votes }, credit.roles);
+  return { score, pts: FG_TIER_PTS[obLevel(score) - 1] + (libFilm(credit.id) ? 0 : FG_LINK_BONUS) };
+}
+const FG_LABEL = { lib: "Letterboxd", link: "link", miss: "miss" };
+const FG_KEY = "cinetrain:filmography";
+const FG_DEPT = { Acting: "actor", Directing: "director", Writing: "writer", Camera: "cinematographer", Sound: "composer" };
+let fg = null;
+const fgHist = { recent: [], rounds: [], mode: "easy", best: {}, named: {}, cleared: 0 };
+try { const h = JSON.parse(localStorage.getItem(FG_KEY) || "{}"); fgHist.recent = h.recent || []; fgHist.rounds = h.rounds || []; fgHist.best = h.best || {}; fgHist.named = h.named || {}; fgHist.cleared = h.cleared || 0;
+      fgHist.rounds = fgHist.rounds.filter(r => r.lib || r.miss);
+      if (FG_LEVELS.some(([v]) => v === h.mode)) fgHist.mode = h.mode; } catch {}
+const storeFg = () => { try { localStorage.setItem(FG_KEY, JSON.stringify(fgHist)); } catch {} };
+const saveFg = () => { storeFg(); return syncFg(); };
+let fgSync = null, fgDirty = false;
+function syncFg() {
+  fgDirty = true;
+  return fgSync ||= (async () => {
+    try {
+      while (fgDirty) {
+        fgDirty = false;
+        const { mode, ...mine } = fgHist;
+        const r = await server("/api/history", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mine) });
+        if (!r.ok) return;
+        const all = await r.json();
+        if (!fgDirty) { Object.assign(fgHist, all); storeFg(); }
+      }
+    } catch {} finally { fgSync = null; }
+  })();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFg(); });
+let LIB_BY_TMDB = null;
+const libFilm = tmdb => {
+  if (!LIB_BY_TMDB) LIB_BY_TMDB = new Map(LIB.films.filter(f => f.tmdb).map(f => [f.tmdb, f]));
+  return LIB_BY_TMDB.get(tmdb);
+};
+const fgTally = () => {
+  const t = { lib: 0, link: 0, miss: 0, score: 0 };
+  for (const g of fg.guesses) { t[g.kind]++; t.score += g.pts; }
+  return t;
+};
+const fgPools = {};
+const fgThin = new Set();
+function fgPool(mode) {
+  if (!fgPools[mode]) fgPools[mode] = api("/api/pool/popularity?level=" + mode).catch(e => { delete fgPools[mode]; throw e; });
+  return fgPools[mode];
+}
+async function fgPick(mode) {
+  const pool = (await fgPool(mode)).filter(p => !fgThin.has(p.id));
+  if (!pool.length) throw new Error("Nobody to pick from.");
+  const fresh = shuffle(pool.filter(p => !fgHist.recent.includes(p.id)));
+  const order = fresh.length ? fresh : shuffle(pool.slice());
+  for (const cand of order.slice(0, 10)) {
+    let data; try { data = await api(`/api/person/${cand.id}/films`); } catch { continue; }
+    if (data.films.length < FG_MIN_FILMS) { fgThin.add(cand.id); continue; }
+    return { pick: cand, data };
+  }
+  throw new Error("Couldn't find anyone with enough films.");
+}
+let fgNextUp = null;
+function fgPrefetch() {
+  const mode = fgHist.mode;
+  fgNextUp = { mode, promise: fgPick(mode).catch(() => null) };
+}
+let fgStartSeq = 0;
+async function fgStart() {
+  const my = ++fgStartSeq, mode = fgHist.mode;
+  const retry = msg => {
+    if (my !== fgStartSeq || !$("#fgbody")) return;
+    $("#fgbody").innerHTML = `<div class="err">${esc(msg)}</div>
+      <div class="actions"><button class="btn primary" id="fgagain">Try again</button></div>`;
+    $("#fgagain").onclick = () => { fgNextUp = null; fgStart(); };
+  };
+  if (!$("#fgbody")) return;
+  $("#fgbody").innerHTML = `<div class="empty">Picking someone…</div>`;
+  const slow = setTimeout(() => { if (my === fgStartSeq && !fg) retry("This is taking a while (TMDB may be slow)."); }, 12000);
+  try {
+    let got = fgNextUp?.mode === mode ? await fgNextUp.promise : null;
+    fgNextUp = null;
+    if (got && (got.pick.id === fg?.person.id || fgHist.recent.includes(got.pick.id))) got = null;
+    if (!got) got = await fgPick(mode);
+    if (my !== fgStartSeq || fgHist.mode !== mode) return;
+    fgSet(got.data, got.pick.from, mode);
+    fgHist.recent = [got.pick.id, ...fgHist.recent.filter(x => x !== got.pick.id)].slice(0, 60);
+    saveFg();
+  } catch (err) { clearTimeout(slow); return retry(err.message); }
+  clearTimeout(slow);
+  try { drawNames(); } catch (err) { console.error(err); return retry("Something went wrong: " + err.message); }
+  fgPrefetch();
+}
+function fgSet(data, from, mode = fgHist.mode) {
+  if (!from) {
+    const top = data.films.filter(f => libFilm(f.id)).sort((a, b) => b.votes - a.votes)[0];
+    from = top ? libFilm(top.id).name : "";
+  }
+  fg = { person: { id: data.id, name: data.name, img: data.img, pop: data.pop || 0, dept: data.dept, from },
+         films: new Map(data.films.map(f => [f.id, f])), skipped: new Set(data.skipped || []), guesses: [], done: false, mode };
+}
+async function fgPlay(pid) {
+  $("#fgbody").innerHTML = `<div class="empty">Loading…</div>`;
+  try { fgSet(await api(`/api/person/${pid}/films`)); }
+  catch (err) { $("#fgbody").innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  window.scrollTo({ top: 0 });
+  drawNames();
+}
+function fgRetry() {
+  fg = { ...fg, guesses: [], done: false, otherOpen: false };
+  window.scrollTo({ top: 0 });
+  drawNames();
+}
+let fgNextGo = false;
+function drawStart() {
+  const body = $("#fgbody");
+  if (!body) return;
+  body.innerHTML = `<div class="startrow"><button class="btn primary" id="fgstart">Start</button></div>${recentRounds()}`;
+  bindRecent();
+  $("#fgstart").onclick = () => fgStart();
+  if (!fgNextUp) fgPrefetch();
+}
+function fgGuess(r) {
+  if (!fg || fg.done) return;
+  const note = $("#fgnote");
+  if (fg.guesses.some(g => g.id === r.id)) { note.textContent = `Already named ${r.title}`; return; }
+  if (fg.skipped?.has(r.id)) { note.textContent = `${r.title} doesn't count (shorts, documentaries and TV specials are left out)`; return; }
+  const credit = fg.films.get(r.id), lib = libFilm(r.id);
+  const { score, pts } = credit ? fgPoints(credit) : { score: null, pts: FG_MISS };
+  fg.guesses.unshift({ id: r.id, title: r.title, year: r.year, poster: r.poster,
+                       kind: credit ? (lib ? "lib" : "link") : "miss", roles: credit?.roles || [], score, pts });
+  drawNames(true);
+}
+function fgFinish() {
+  fg.done = true;
+  const t = fgTally();
+  fg.prevBest = fgHist.best[fg.person.id];
+  if (!t.lib && !t.miss) return drawNames();
+  fgHist.best[fg.person.id] = Math.max(t.score, fg.prevBest ?? -Infinity);
+  const libIds = fg.guesses.filter(g => g.kind === "lib").map(g => g.id);
+  fgHist.named[fg.person.id] = [...new Set([...(fgHist.named[fg.person.id] || []), ...libIds])];
+  fgHist.rounds = [{ id: fg.person.id, name: fg.person.name, img: fg.person.img, mode: fg.mode, ...t, of: fgMineCount(), at: Date.now() },
+                   ...fgHist.rounds].slice(0, 1000);
+  saveFg();
+  drawNames();
+}
+function renderNames() {
+  $("#main").innerHTML = trainNav("names") + `<div id="fgbody"></div>`;
+  drawNames();
+}
+function drawNames(keepFocus = false) {
+  const body = $("#fgbody");
+  if (!body) return;
+  if (!fg) { if (fgNextGo) { fgNextGo = false; return fgStart(); } return drawStart(); }
+  const p = fg.person, t = fgTally();
+  const head = `<div class="phero fghead">
+      ${p.img ? `<img src="${IMG(p.img, "w185")}" alt="">` : `<div class="noimg"></div>`}
+      <div><h2>${esc(p.name)}</h2></div>
+    </div>`;
+  const tiles = `<div class="tally">
+      <div class="tile"><b>${t.score}</b>score${fgBestNote(t.score)}</div>
+      <div class="tile lib"><b>${t.lib}<small>/${fgMineCount()}</small></b>hits</div>
+      <div class="tile miss"><b>${t.miss}</b>misses</div>
+    </div>`;
+  const guessRow = g => {
+    const tier = g.score != null ? lvClass(g.score) : "";
+    return `<div class="guess ${g.kind} ${tier}"${fg.done ? ` data-go="${g.id}"` : ""}>
+      ${g.poster ? `<img src="${IMG(g.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><div class="film">${esc(g.title)}<span class="y">${esc(g.year || "")}</span></div>
+        ${g.roles.length ? `<div class="sub">${rolesText(g.roles)}</div>` : ""}</div>
+      <span class="tag">${FG_LABEL[g.kind]}</span></div>`;
+  };
+  if (!fg.done) {
+    const typed = $("#fgq")?.value || "";
+    body.innerHTML = head + tiles + `
+      <div class="trainbox"><input id="fgq" type="search" enterkeyhint="go" placeholder="Name a film" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <div class="pick" id="fgpick"></div></div>
+      <div class="sub" id="fgnote" style="min-height:18px;margin-top:4px"></div>
+      <div class="glist">${fg.guesses.map(guessRow).join("")}</div>
+      <div class="actions"><button class="btn primary" id="fgdone">Done</button><button class="btn" id="fgskip">Skip</button></div>`;
+    $("#fgdone").onclick = fgFinish;
+    $("#fgskip").onclick = () => { fg = null; fgStart(); };
+    bindFgInput();
+    if (keepFocus || !fg.guesses.length) $("#fgq").focus({ preventScroll: true });
+    if (typed) { $("#fgq").value = typed; $("#fgq").dispatchEvent(new Event("input")); }
+    return;
+  }
+  window.scrollTo({ top: 0 });
+  body.innerHTML = head + tiles + `
+    <div class="actions"><a class="btn primary" href="#/train/study/${p.id}">Study</a><button class="btn" id="fgretry">Try again</button><button class="btn" id="fgnext">Next person</button></div>
+    <div id="fgextra"></div>
+    ${recentRounds()}`;
+  $("#fgnext").onclick = () => { fg = null; fgStart(); };
+  $("#fgretry").onclick = fgRetry;
+  drawFgExtras(true);
+  bindRecent();
+}
+function drawFgExtras(withMissedMine) {
+  const box = $("#fgextra");
+  if (!box || !fg?.done) return;
+  const p = fg.person;
+  const named = new Set(fg.guesses.map(g => g.id));
+  const missRow = f => {
+    const film = libFilm(f.id), { score } = fgPoints(f), poster = film?.poster || f.poster;
+    const via = fg.fam?.[f.id]?.via || [];
+    return `<div class="guess ${lvClass(score)}${uncClass(f.roles)}" data-go="${f.id}">
+      ${poster ? `<img src="${IMG(poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><div class="film">${esc(film?.name || f.title)}<span class="y">${esc(film?.year || f.year || "")}</span></div>
+        <div class="sub">${rolesText(f.roles)}</div>${film ? srcTags(film) : ""}
+        ${via.length ? `<div class="sub fgvia">with ${via.map(v => esc(v.name)).join(", ")}</div>` : ""}</div>
+    </div>`;
+  };
+  const left = [...fg.films.values()].filter(f => !named.has(f.id));
+  const missedMine = !withMissedMine ? [] : left.filter(f => libFilm(f.id))
+    .map(f => ({ f, score: fgPoints(f).score, unc: allUnc(f.roles) }))
+    .sort((a, b) => uncLast(a, b) || b.score - a.score).map(r => r.f);
+  const fam = id => fg.fam?.[id]?.score ?? -1;
+  const missedLinks = left.filter(f => !libFilm(f.id) && !allUnc(f.roles) && f.votes >= FG_MISSED_MIN_VOTES)
+    .sort((a, b) => fam(b.id) - fam(a.id) || b.votes - a.votes);
+  box.innerHTML = `
+    ${missedMine.length ? `<div class="ptitle" style="margin-top:16px">Missed from your Letterboxd · ${missedMine.length}</div>
+      <div class="glist">${missedMine.map(missRow).join("")}</div>` : ""}
+    ${missedLinks.length ? `<details class="fgother" id="fgother"${fg.otherOpen ? " open" : ""}>
+      <summary class="ptitle">Other links${fg.fam ? "" : `<span class="sub"> · sorting…</span>`}</summary>
+      <div class="glist">${missedLinks.map(missRow).join("")}</div></details>` : ""}`;
+  if ($("#fgother")) $("#fgother").ontoggle = e => { fg.otherOpen = e.target.open; };
+  if (!fg.fam && !fg.famLoading && missedLinks.length) {
+    fg.famLoading = true;
+    const round = fg;
+    api(`/api/familiar?exclude=${p.id}&ids=${missedLinks.slice(0, 80).map(f => f.id).join(",")}`)
+      .then(r => { round.fam = r; }).catch(() => { round.fam = {}; })
+      .then(() => { if (fg === round) drawFgExtras(withMissedMine); });
+  }
+}
+const fgMineCount = () => { let n = 0; for (const id of fg.films.keys()) if (libFilm(id)) n++; return n; };
+function fgBestNote(score) {
+  const best = fg.done ? fg.prevBest : fgHist.best[fg.person.id];
+  if (best == null) return "";
+  if (fg.done) return score > best ? ` · <span class="fg-lib">new best</span>` : ` · best ${best}`;
+  return ` · best ${best}`;
+}
+function bindRecent() {
+  document.querySelectorAll("[data-fgplay]").forEach(el => el.onclick = () => fgPlay(+el.dataset.fgplay));
+  if ($("#fgclear")) $("#fgclear").onclick = () => {
+    fgHist.rounds = []; fgHist.recent = []; fgHist.best = {}; fgHist.named = {}; fgHist.cleared = Date.now(); saveFg();
+    document.querySelector(".rhead")?.nextElementSibling?.remove(); document.querySelector(".rhead")?.remove();
+  };
+}
+function recentRounds() {
+  if (!fgHist.rounds.length) return "";
+  return `<div class="ptitle rhead" style="margin-top:20px">Recent rounds<button class="linkbtn" id="fgclear">Clear</button></div>
+    <div class="rounds">${fgHist.rounds.slice(0, 8).map(r =>
+    `<div class="rround" data-fgplay="${r.id}" title="Play ${esc(r.name)} again"><span class="grow">${esc(r.name)}</span><span class="fg-lib">${r.lib}${r.of != null ? `/${r.of}` : ""} hits</span><b>${r.score}</b></div>`).join("")}</div>`;
+}
+function bindFgInput() { bindTitleInput($("#fgq"), $("#fgpick"), $("#fgnote"), fgGuess); }
+function bindTitleInput(input, pick, note, onPick, people = false) {
+  const url = q => (people ? "/api/people?q=" : "/api/search?q=") + encodeURIComponent(q);
+  let res = [], resQ = "", active = 0, timer, seq = 0;
+  const paint = () => pick.querySelectorAll(".dd-item").forEach((el, i) => el.classList.toggle("active", i === active));
+  const take = r => { input.value = ""; pick.innerHTML = ""; res = []; resQ = ""; onPick(r); };
+  const search = async q => {
+    const my = ++seq;
+    const r = await api(url(q)).catch(() => []);
+    if (my !== seq || input.value.trim() !== q) return null;
+    res = r.slice(0, 8); resQ = q; active = 0;
+    pick.innerHTML = res.map((x, i) => people ? personRow(i, x) : ddRow(i, x.poster, x.title, x.year, x.original_title !== x.title ? x.original_title : "", false)).join("");
+    pick.querySelectorAll(".dd-item").forEach((el, i) => el.onclick = () => take(res[i]));
+    paint();
+    return res;
+  };
+  input.oninput = () => {
+    clearTimeout(timer);
+    note.textContent = "";
+    const q = input.value.trim();
+    if (!q) { pick.innerHTML = ""; res = []; resQ = ""; return; }
+    timer = setTimeout(() => search(q), 200);
+  };
+  input.onkeydown = async e => {
+    if (e.key === "Escape") { pick.innerHTML = ""; res = []; resQ = ""; return; }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      if (res.length && resQ === q) return take(res[active]);
+      clearTimeout(timer); seq++;
+      input.value = ""; pick.innerHTML = ""; res = []; resQ = "";
+      const r = await api(url(q)).catch(() => []);
+      if (r.length) onPick(r[0]); else note.textContent = people ? `No one called "${q}" in your films` : `No film called "${q}"`;
+      return;
+    }
+    if (!res.length) return;
+    if (e.key === "ArrowDown") { active = Math.min(res.length - 1, active + 1); paint(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { active = Math.max(0, active - 1); paint(); e.preventDefault(); }
+  };
+}
+function studyProgress(id) {
+  const rounds = fgHist.rounds.filter(r => r.id === id);
+  const named = (fgHist.named[id] || []).length;
+  if (!rounds.length && !named) return null;
+  const of = rounds.find(r => r.of != null)?.of;
+  const got = Math.min(of ?? Infinity, Math.max(named, ...rounds.map(r => r.lib || 0)));
+  return { got, of, cov: of ? got / of : null };
+}
+const progressColor = cov => `hsl(${Math.round(120 * cov)}, 62%, 46%)`;
+async function renderStudy() {
+  const mode = fgHist.mode;
+  $("#main").innerHTML = trainNav("study") + `
+    <input id="stfilter" class="filterbox" type="search" placeholder="Filter by name" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="plist" id="stlist"><div class="empty">Loading…</div></div>`;
+  let pool; try { pool = await fgPool(mode); } catch (err) { $("#stlist").innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  if (trainSection() !== "study" || location.hash.includes("/study/") || fgHist.mode !== mode || !$("#stlist")) return;
+  const fold = t => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const ranked = pool.map((p, i) => ({ ...p, rank: i + 1, key: fold(p.name), prog: studyProgress(p.id) }));
+  const row = p => {
+    const g = p.prog;
+    return `<a class="srow study" href="#/train/study/${p.id}">
+      <span class="rank">${p.rank}</span>
+      ${p.img ? `<img class="face" src="${IMG(p.img, "w92")}" loading="lazy" alt="">` : `<div class="noimg face"></div>`}
+      <div class="grow"><div class="film">${esc(p.name)}</div>
+        ${g ? `<div class="bar"><span style="width:${g.cov != null ? Math.max(3, Math.round(100 * g.cov)) : 0}%;background:${progressColor(g.cov ?? 0)}"></span></div>
+          <div class="sub">${g.of ? `${g.got} of ${g.of} named` : `${g.got} named`}</div>` : ""}</div></a>`;
+  };
+  const show = () => {
+    const q = fold($("#stfilter").value.trim());
+    const rows = (q ? ranked.filter(p => q.split(/\s+/).every(w => p.key.includes(w))) : ranked).slice(0, 200);
+    $("#stlist").innerHTML = rows.map(row).join("") || `<div class="empty">Nobody by that name at this level.</div>`;
+  };
+  $("#stfilter").oninput = show;
+  show();
+}
+function deckClue(f) {
+  const clue = f.roles.map(r => r.k === "actor" ? (r.d || "").replace(UNCREDITED, "").trim() || "actor" : kindName(r.k)).join(", ");
+  return `${clue ? ` · ${esc(clue)}` : ""}${allUnc(f.roles) ? `<span class="uncnote"> · uncredited</span>` : ""}`;
+}
+let deck = null;
+async function renderDeck(pid) {
+  $("#main").innerHTML = trainNav("study") + `<div class="empty">Loading…</div>`;
+  let data; try { data = await api(`/api/person/${pid}/films`); }
+  catch (err) { $("#main").innerHTML = trainNav("study") + `<div class="err">${esc(err.message)}</div>`; return; }
+  if (!location.hash.startsWith("#/train/study/" + pid)) return;
+  const named = new Set(fgHist.named[pid] || []);
+  const mine = data.films.filter(f => libFilm(f.id))
+    .sort((a, b) => (+libFilm(a.id).year || 0) - (+libFilm(b.id).year || 0) || libFilm(a.id).name.localeCompare(libFilm(b.id).name));
+  const round = fg?.done && fg.person.id === pid ? fg : null;
+  deck = { pid, data, mine, named, found: new Set(), peeked: new Set(), misses: 0, outside: [] };
+  const rt = round ? fgTally() : null;
+  $("#main").innerHTML = trainNav("study") + `
+    <div class="phero fghead">
+      ${data.img ? `<img src="${IMG(data.img, "w185")}" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><h2>${esc(data.name)}</h2></div>
+      <a class="toplink" href="#/train">All people</a>
+    </div>
+    ${round ? `<div class="roundline">Round: <b>${rt.score}</b> points${fgBestNote(rt.score)} · <b>${rt.lib}</b>/${mine.length} hits · <b>${rt.miss}</b> miss${rt.miss === 1 ? "" : "es"}</div>
+      <div class="actions"><button class="btn" id="fgretry2">Try again</button><button class="btn primary" id="fgnext2">Next person</button></div>
+      <div class="ptitle" style="margin-top:14px">Study: name them all</div>` : ""}
+    <div class="tally" id="dtiles"></div>
+    <div class="trainbox"><input id="dq" type="search" enterkeyhint="go" placeholder="Name a film" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="pick" id="dpick"></div></div>
+    <div class="sub" id="dnote" style="min-height:18px;margin-top:4px"></div>
+    <div class="fdeck">${mine.map(f => {
+      const film = libFilm(f.id), poster = film.poster || f.poster;
+      const tier = obLevel(linkScore({ pop: data.pop || 0 }, f.roles, film, f.roles));
+      return `<div class="fcard${named.has(f.id) ? " known" : ""}${allUnc(f.roles) ? " uncard" : ""}" data-id="${f.id}" style="--tier:var(--ob${tier})">
+        <div class="fpost">${poster ? `<img src="${IMG(poster, "w185")}" loading="lazy" alt="">` : ""}</div>
+        <div class="ftitle"><span>${esc(film.name)}</span></div>
+        <div class="sub">${esc(film.year)}${deckClue(f)}</div></div>`;
+    }).join("")}</div>
+    <div id="doutside"></div>
+    <div class="actions"><button class="btn showall" id="revealall">Show all</button><a class="btn primary" href="#/train/test/${pid}">Test</a></div>`;
+  drawDeck();
+  if (round) {
+    $("#fgretry2").onclick = () => { fgRetry(); location.hash = "#/train/test"; };
+    $("#fgnext2").onclick = () => { fg = null; fgNextGo = true; location.hash = "#/train/test"; };
+  }
+  bindTitleInput($("#dq"), $("#dpick"), $("#dnote"), deckGuess);
+  $("#dq").focus({ preventScroll: true });
+  document.querySelectorAll(".fcard").forEach(el => el.onclick = () => {
+    const id = +el.dataset.id;
+    if (el.classList.contains("shown")) { location.hash = "#/movie/" + id; return; }
+    deck.peeked.add(id); drawDeck();
+  });
+  $("#revealall").onclick = () => { deck.mine.forEach(f => deck.found.has(f.id) || deck.peeked.add(f.id)); deck.showAll = true; drawDeck(); };
+}
+function deckGuess(r) {
+  const note = $("#dnote");
+  if ((deck.data.skipped || []).includes(r.id)) { note.textContent = `${r.title} doesn't count (shorts, documentaries and TV specials are left out)`; return; }
+  if (deck.mine.some(f => f.id === r.id)) {
+    if (deck.found.has(r.id)) { note.textContent = `Already got ${r.title}`; return; }
+    if (deck.peeked.has(r.id)) { note.textContent = `${r.title}: you peeked at that one`; return; }
+    deck.found.add(r.id);
+    note.textContent = "";
+    fgHist.named[deck.pid] = [...new Set([...(fgHist.named[deck.pid] || []), r.id])];
+    saveFg();
+  } else if (deck.data.films.some(f => f.id === r.id)) {
+    note.textContent = "";
+    if (!deck.outside.some(f => f.id === r.id)) deck.outside.unshift(deck.data.films.find(f => f.id === r.id));
+    deck.otherOpen = true;
+  } else {
+    deck.misses++;
+    note.innerHTML = `<span class="fg-miss">✗ ${esc(r.title)}</span>`;
+  }
+  drawDeck();
+}
+function drawDeck() {
+  const n = deck.mine.length, got = deck.found.size;
+  const left = n - got - [...deck.peeked].filter(id => !deck.found.has(id)).length;
+  $("#dtiles").innerHTML = `<div class="tile lib"><b>${got}<small>/${n}</small></b>found</div>
+    <div class="tile"><b>${left}</b>left</div>
+    <div class="tile miss"><b>${deck.misses}</b>misses</div>`;
+  document.querySelectorAll(".fcard").forEach(el => {
+    const id = +el.dataset.id;
+    el.classList.toggle("shown", deck.found.has(id) || deck.peeked.has(id));
+    el.classList.toggle("peeked", deck.peeked.has(id) && !deck.found.has(id));
+  });
+  const namedOut = new Set(deck.outside.map(f => f.id));
+  const extra = !deck.showAll ? [] : deck.data.films
+    .filter(f => !libFilm(f.id) && !namedOut.has(f.id) && !allUnc(f.roles) && f.votes >= FG_MISSED_MIN_VOTES)
+    .sort((a, b) => b.votes - a.votes);
+  const tier = f => obLevel(linkScore({ pop: deck.data.pop || 0 }, f.roles, { votes: f.votes }, f.roles));
+  const card = (f, mineNamed) => `<div class="fcard shown${allUnc(f.roles) ? " uncard" : ""}${mineNamed ? " named" : ""}" data-go="${f.id}" style="--tier:var(--ob${tier(f)})">
+      <div class="fpost">${f.poster ? `<img src="${IMG(f.poster, "w185")}" loading="lazy" alt="">` : ""}</div>
+      <div class="ftitle"><span>${mineNamed ? "✓ " : ""}${esc(f.title)}</span></div>
+      <div class="sub">${esc(f.year || "")}${deckClue(f)}</div></div>`;
+  const items = [...deck.outside.map(f => card(f, true)), ...extra.map(f => card(f, false))];
+  $("#doutside").innerHTML = items.length ? `<details class="fgother" id="dother"${deck.otherOpen ? " open" : ""}>
+      <summary class="ptitle">Other links</summary>
+      <div class="fdeck outside">${items.join("")}</div></details>` : "";
+  if ($("#dother")) $("#dother").ontoggle = e => { deck.otherOpen = e.target.open; };
+  if (!left && n) $("#dnote").innerHTML = got === n ? `<span class="fg-lib">All ${n} found.</span>` : `${got} of ${n} found.`;
+}
+const LK_SECTIONS = { traps: "goto", connect: "pair", match: "match" };
+const lkMode = () => LK_SECTIONS[trainSection()];
+const lkOn = mode => lkMode() === mode && $("#lkbody");
+const lk = { pair: null, match: null };
+const tierStyle = s => `--tier:var(--ob${obLevel(s)})`;
+const lkFace = img => img ? `<img class="lkface" src="${IMG(img, "w185")}" alt="">` : `<div class="lkface"></div>`;
+const lkRoles = roles => {
+  const rank = r => r.k === "director" ? -1 : r.k === "actor" ? (isUncredited(r) ? 500 : r.o ?? 99) : 1000 + KIND_ORDER.indexOf(r.k);
+  const r = roles.slice().sort((a, b) => rank(a) - rank(b))[0];
+  return !r ? "" : r.k === "actor" ? (r.d || "").replace(UNCREDITED, "").trim() || "actor" : kindName(r.k);
+};
+const lkPoster = (poster, cls = "lkpost") => poster ? `<img class="${cls}" src="${IMG(poster, "w154")}" loading="lazy" alt="">` : `<div class="${cls}"></div>`;
+const fcCache = new Map();
+const fcFilms = pid => {
+  if (!fcCache.has(pid)) fcCache.set(pid, api(`/api/person/${pid}/films`).catch(e => { fcCache.delete(pid); throw e; }));
+  return fcCache.get(pid);
+};
+let lkBoards = null;
+function lkBoardFilms() {
+  if (!lkBoards) lkBoards = boardItems("popular").catch(() => []).then(a => a.filter(it => it.tmdb));
+  return lkBoards;
+}
+function renderLinks() {
+  const mode = lkMode();
+  $("#main").innerHTML = trainNav(trainSection()) + `
+    <div id="lkbody"><div class="empty">Loading…</div></div>`;
+  ({ goto: lkGoto, pair: lkPair, match: lkMatch })[mode]();
+}
+const foldTitle = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const yr = y => y ? ` <span class="y">(${esc(y)})</span>` : "";
+async function lkGoto() {
+  const m = location.hash.match(/^#\/train\/traps\/(\d+)/);
+  return m ? lkTrapFilm(+m[1]) : lkTrapGrid();
+}
+async function lkTrapGrid() {
+  const films = await lkBoardFilms();
+  if (!lkOn("goto") || location.hash.match(/traps\/\d/)) return;
+  $("#lkbody").innerHTML = `<div class="addbox" style="margin:12px 0 0"><input id="addq" type="search" placeholder="Find or add a movie" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    ${films.length ? `<div class="gtgrid">${films.map(it => `<a class="gttile" href="#/train/traps/${it.tmdb}" data-key="${esc(foldTitle(it.title))}">
+      <div class="gtposter">${it.poster ? `<img src="${IMG(it.poster, "w185")}" loading="lazy" alt="">` : ""}</div>
+      <div class="gtname">${esc(it.title)}${yr(it.year)}</div></a>`).join("")}</div>` : `<div class="empty">Add the films that come up most.</div>`}
+    <div id="gtnone" class="sub" hidden></div>
+    <div id="gtadd" hidden><div class="ptitle">Add to Traps</div><div class="pick inline" id="addpick"></div></div>`;
+  const input = $("#addq"), tiles = [...document.querySelectorAll(".gttile")];
+  bindAdd(() => { lkBoards = null; lkTrapGrid(); }, new Set(films.map(it => it.tmdb)));
+  input.addEventListener("input", () => {
+    const q = foldTitle(input.value);
+    let shown = 0;
+    tiles.forEach(el => { const on = !q || el.dataset.key.includes(q); el.hidden = !on; shown += on; });
+    $("#gtnone").hidden = !q || shown > 0;
+    $("#gtnone").textContent = `None of your Traps films match "${input.value.trim()}"`;
+  });
+  new MutationObserver(() => { const a = $("#gtadd"); if (a) a.hidden = !$("#addpick").children.length; })
+    .observe($("#addpick"), { childList: true });
+  input.onkeydown = e => {
+    if (e.key !== "Enter") return;
+    const vis = tiles.filter(el => !el.hidden);
+    if (input.value.trim() && vis.length === 1) location.hash = vis[0].getAttribute("href");
+  };
+}
+async function lkTrapFilm(id) {
+  const here = location.hash, films = await lkBoardFilms(), it = films.find(f => f.tmdb === id);
+  if (!lkOn("goto") || location.hash !== here) return;
+  const head = (t, y, poster) => `<a class="toplink gtback" href="#/train/traps">‹ Traps</a>
+    <div class="gtfilm">${lkPoster(poster, "lkpost gtbig")}
+      <div class="grow"><h2 data-go="${id}">${esc(t || "")}${yr(y)}</h2></div>
+      ${it ? `<button class="btn gtrm" id="gtrm">Remove</button>` : ""}</div>`;
+  $("#lkbody").innerHTML = (it ? head(it.title, it.year, it.poster) : head("Loading…")) + `<div class="gtans"><div class="sub">Loading…</div></div>`;
+  if ($("#gtrm")) $("#gtrm").onclick = async () => {
+    await server("/api/board/popular", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ remove: id }) });
+    lkBoards = null; location.hash = "#/train/traps";
+  };
+  let data; try { data = await trapMovie(id); } catch (err) { if (location.hash === here) $(".gtans").innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  if (!lkOn("goto") || location.hash !== here) return;
+  if (!it) $("#lkbody .gtfilm").outerHTML = head(data.movie.title, data.movie.year, data.movie.poster).replace(/^[\s\S]*?<\/a>/, "");
+  const tiers = trapCast(data), box = $(".gtans");
+  box.innerHTML = tiers.some(t => t.cast.length) ? tiers.filter(t => t.cast.length).map(t => `<section class="ttier" style="--tier:var(--ob${t.ob})">
+      <h3 class="ptitle">${t.name}</h3>
+      ${t.cast.map(({ p, plays, more }) => `<div class="tcast">
+        <div class="tperson" data-person="${p.id}">${lkFace(p.img)}<div class="grow"><b class="pl">${esc(p.name)}</b><div class="sub">${esc(lkRoles(p.roles.filter(isCreditedActor)))}</div></div></div>
+        ${plays.map(x => `<details class="tplay" data-film="${x.film.tmdb}" data-who="${p.id}">
+          <summary><span class="tdot" style="background:var(--ob${filmTier(x.film)})"></span><span class="grow"><b>${esc(x.film.name)}</b>${yr(x.film.year)}</span><span class="chev"></span></summary>
+          <div class="tback"></div></details>`).join("")}
+        ${more ? `<a class="toplink tmore" href="#/person/${p.id}">+${more} more obscure ${more === 1 ? "film" : "films"} ›</a>` : ""}</div>`).join("")}</section>`).join("")
+    : `<div class="sub">Nobody in this cast links to an obscure film of yours.</div>`;
+  $("#lkbody").dataset.trap = id;
+  const card = here.match(/\/person\/(\d+)$/);
+  if (card) openPerson(+card[1], data);
+  box.querySelectorAll(".tplay").forEach(el => el.ontoggle = async () => {
+    if (!el.open || el.dataset.loaded) return;
+    el.dataset.loaded = "1";
+    const film = +el.dataset.film, who = +el.dataset.who, out = el.querySelector(".tback");
+    out.innerHTML = `<div class="sub">Loading…</div>`;
+    let d; try { d = await getMovie(film); } catch { out.innerHTML = `<div class="sub">Couldn't load. Close and open to try again.</div>`; delete el.dataset.loaded; return; }
+    const next = lkObscure([...castLinks(d), ...linksFor(d)].filter(x => !uncClass(x.roles, x.p.roles) && x.film.tmdb !== id && x.p.id !== who), { 2: 3 }, true);
+    out.innerHTML = `<span class="ptitle">If it comes back</span>${next.length ? `<div class="qfilms">${next.map(x =>
+      `<span class="qfilm lv lv-${filmTier(x.film)}" data-go="${x.film.tmdb}">${esc(x.film.name)}${yr(x.film.year)} <span class="qvia">· ${esc(x.p.name)}</span></span>`).join("")}</div>`
+      : `<div class="sub">No other links to your films</div>`}
+      <a class="toplink" href="#/movie/${film}">Look up this film ›</a>`;
+  });
+}
+const trapMovies = new Map();
+function trapMovie(id) {
+  if (!trapMovies.has(id)) trapMovies.set(id, api(`/api/movie/${id}?fame=1`).catch(e => { trapMovies.delete(id); throw e; }));
+  return trapMovies.get(id);
+}
+const TRAP_TIERS = [["Barely known", 4.5, 1], ["Obscure", 5, 2], ["Familiar", 5.5, 3], ["Famous", Infinity, 4]];
+const TRAP_CAST = 3, TRAP_PLAYS = 3;
+const TRAP_SHARED = 5;
+const isCreditedActor = r => r.k === "actor" && !isUncredited(r);
+function castLinks(data) {
+  const out = [];
+  for (const p of data.people) if (p.roles.some(isCreditedActor)) for (const h of p.hits) {
+    const roles = h.roles.filter(isCreditedActor);
+    if (roles.length) out.push({ p, roles, film: LIB.films[h.f] });
+  }
+  return out;
+}
+function trapCast(data) {
+  const links = castLinks(data), shared = new Map(), by = new Map();
+  for (const l of links) shared.set(l.film, (shared.get(l.film) || 0) + 1);
+  for (const l of links) {
+    if (!l.film.tmdb || filmTier(l.film) > 2 || shared.get(l.film) >= TRAP_SHARED) continue;
+    if (!by.has(l.p.id)) by.set(l.p.id, { p: l.p, films: [] });
+    by.get(l.p.id).films.push(l);
+  }
+  const big = l => l.roles.some(r => r.o != null && r.o < 5);
+  const cast = [...by.values()].map(c => {
+    c.films.sort((a, b) => filmTier(a.film) - filmTier(b.film) || big(b) - big(a) || b.film.votes - a.film.votes);
+    const deep = c.films.filter(l => filmTier(l.film) === 1);
+    return { p: c.p, plays: c.films.slice(0, TRAP_PLAYS), more: Math.max(0, c.films.length - TRAP_PLAYS),
+             rank: [Math.min(deep.filter(big).length, TRAP_PLAYS), Math.min(deep.length, TRAP_PLAYS), Math.min(c.films.length, TRAP_PLAYS)] };
+  });
+  return TRAP_TIERS.map(([name, max, ob], i) => ({ name, ob, cast: cast
+    .filter(c => (c.p.fame || 0) < max && (c.p.fame || 0) >= (i ? TRAP_TIERS[i - 1][1] : 0))
+    .sort((a, b) => b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1] || b.rank[2] - a.rank[2] || (a.p.fame || 0) - (b.p.fame || 0))
+    .slice(0, TRAP_CAST) }));
+}
+const LK_MIN_POP = 1.5;
+const filmTier = f => obLevel(Math.log10(1 + (f.votes || 0)));
+function lkObscure(links, want = { 2: 3 }, fill = false) {
+  const best = new Map();
+  for (const l of links) {
+    const t = filmTier(l.film), key = l.p.id + ":" + t;
+    if (!want[t] || (l.p.pop || 0) < LK_MIN_POP) continue;
+    if (!best.has(key) || l.film.votes > best.get(key).film.votes) best.set(key, l);
+  }
+  const ranked = [...best.values()].sort((a, b) => (a.p.pop || 0) - (b.p.pop || 0));
+  const out = [], used = new Set(), usedP = new Set(), tiers = Object.keys(want).map(Number).sort();
+  let carry = 0;
+  for (const t of tiers) {
+    let n = want[t] + carry;
+    for (const l of ranked) {
+      if (!n) break;
+      if (filmTier(l.film) !== t || used.has(l.film.i) || usedP.has(l.p.id)) continue;
+      used.add(l.film.i); usedP.add(l.p.id); out.push(l); n--;
+    }
+    carry = n;
+  }
+  if (fill) {
+    const total = Object.values(want).reduce((a, b) => a + b, 0), pop = l => l.p.pop || 0;
+    const rest = links.slice().sort((a, b) => filmTier(a.film) - filmTier(b.film)
+      || (pop(a) < LK_MIN_POP) - (pop(b) < LK_MIN_POP) || pop(a) - pop(b));
+    for (const l of rest) {
+      if (out.length >= total) break;
+      if (used.has(l.film.i) || usedP.has(l.p.id)) continue;
+      used.add(l.film.i); usedP.add(l.p.id); out.push(l);
+    }
+  }
+  return out;
+}
+async function lkPerson(minMine) {
+  const pool = await fgPool(fgHist.mode);
+  for (let t = 0; t < 12; t++) {
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    let data; try { data = await fcFilms(p.id); } catch { continue; }
+    const mine = data.films.filter(f => libFilm(f.id) && !allUnc(f.roles)).sort((a, b) => b.votes - a.votes);
+    if (mine.length >= minMine) return { p, data, mine };
+  }
+  throw new Error("Couldn't find anyone with enough films.");
+}
+async function lkPairMake() {
+  const { p, mine } = await lkPerson(2);
+  const [a, b] = shuffle(mine.slice(0, 8)).slice(0, 2).sort((x, y) => (+libFilm(x.id).year || 0) - (+libFilm(y.id).year || 0));
+  let others = [];
+  try {
+    const d = await getMovie(a.id), bi = libFilm(b.id).i;
+    others = d.people.filter(q => q.id !== p.id && q.hits.some(h => h.f === bi)).map(q => ({ id: q.id, name: q.name, img: q.img }));
+  } catch {}
+  return { p, a, b, others };
+}
+function lkPair() {
+  if (!lk.pair) lk.pair = { cur: lkPairMake(), next: null, got: null, gaveUp: false, misses: [], right: 0, shown: 0 };
+  drawPair();
+}
+async function drawPair() {
+  if (!lkOn("pair")) return;
+  const st = lk.pair;
+  if (!$("#prwrap")) $("#lkbody").innerHTML = `<div class="empty">Loading…</div>`;
+  let q; try { q = await st.cur; } catch (err) { if (lkOn("pair")) $("#lkbody").innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  if (!lkOn("pair") || lk.pair !== st) return;
+  if (!st.next) st.next = lkPairMake().catch(() => null);
+  const done = !!(st.got || st.gaveUp);
+  const card = f => { const film = libFilm(f.id); return `<div class="fcard shown" data-go="${f.id}" style="--tier:var(--line)">
+      <div class="fpost">${lkPoster(film.poster || f.poster, "")}</div>
+      <div class="ftitle"><span>${esc(film.name)}</span></div><div class="sub">${esc(film.year)}${done ? ` · ${esc(lkRoles(f.roles))}` : ""}</div></div>`; };
+  const who = st.got || q.p;
+  const also = [q.p, ...q.others].filter(x => x.id !== who.id).map(x => x.name);
+  $("#lkbody").innerHTML = `<div id="prwrap"><div class="sub" style="text-align:center;margin-top:12px">${st.right} right · ${st.shown} shown</div>
+    <div class="lkpair">${card(q.a)}${card(q.b)}</div>
+    ${done ? `<div class="lkwho">${who.img ? `<img src="${IMG(who.img, "w185")}" alt="">` : `<div class="noimg"></div>`}
+        <h2 class="${st.got ? "fg-lib" : ""}">${st.got ? "✓ " : ""}${esc(who.name)}</h2>
+        ${also.length ? `<div class="sub">Also: ${also.slice(0, 6).map(esc).join(", ")}${also.length > 6 ? ` +${also.length - 6}` : ""}</div>` : ""}</div>
+      <div class="startrow" style="margin:18px 0 6px"><button class="btn primary" id="prnext">Next</button></div>`
+    : `<div class="trainbox" style="max-width:440px;margin:16px auto 0"><input id="prq" type="search" enterkeyhint="go" placeholder="Who links them?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <div class="pick" id="prpick"></div></div>
+      <div class="sub" id="prnote" style="min-height:18px;margin-top:4px;text-align:center">${st.misses.length ? `<span class="fg-miss">✗ ${st.misses.map(esc).join(", ")}</span>` : ""}</div>
+      <div class="startrow" style="margin:10px 0 6px"><button class="btn showall" id="prshow">Show</button></div>`}</div>`;
+  if (done) {
+    $("#prnext").onclick = async () => {
+      const nxt = await st.next;
+      Object.assign(st, { cur: nxt ? Promise.resolve(nxt) : lkPairMake(), next: null, got: null, gaveUp: false, misses: [] });
+      drawPair();
+    };
+    $("#prnext").focus({ preventScroll: true });
+    return;
+  }
+  bindTitleInput($("#prq"), $("#prpick"), $("#prnote"), r => {
+    const hit = [q.p, ...q.others].find(x => x.id === r.id);
+    if (hit) { st.got = hit; st.right++; }
+    else st.misses.push(r.name);
+    drawPair();
+    if (!hit && $("#prq")) $("#prq").focus({ preventScroll: true });
+  }, true);
+  $("#prq").focus({ preventScroll: true });
+  $("#prshow").onclick = () => { st.gaveUp = true; st.shown++; drawPair(); };
+}
+const LK_MATCH_ADVANCE = 650;
+function lkMatchQuestion(st) {
+  const left = st.mine.filter(f => !st.used.has(f.id));
+  if (!left.length) return null;
+  const right = left[Math.floor(Math.random() * Math.min(5, left.length))];
+  const ids = new Set(st.data.films.map(f => f.id)), film = libFilm(right.id), v = film.votes || 0, y = +film.year || 0;
+  const ok = f => f.tmdb && f.poster && !ids.has(f.tmdb);
+  let cands = LIB.films.filter(f => ok(f) && f.votes >= v / 4 && f.votes <= v * 4 && Math.abs((+f.year || 0) - y) <= 8);
+  if (cands.length < 3) cands = LIB.films.filter(f => ok(f) && f.votes >= v / 4 && f.votes <= v * 4);
+  if (cands.length < 3) cands = LIB.films.filter(ok);
+  return { right: film, roles: right.roles, options: shuffle([film, ...shuffle(cands.slice()).slice(0, 3)]) };
+}
+async function lkMatchPerson() {
+  const { p, data, mine } = await lkPerson(2);
+  return { p, data, mine, used: new Set(), streak: 0, q: null, chosen: null, over: false };
+}
+function lkMatch() {
+  if (!lk.match) lk.match = { person: lkMatchPerson(), next: null, best: 0 };
+  drawMatch();
+}
+async function drawMatch() {
+  if (!lkOn("match")) return;
+  const m = lk.match;
+  let st; try { st = await m.person; } catch (err) { if (lkOn("match")) $("#lkbody").innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  if (!lkOn("match") || lk.match !== m) return;
+  if (!m.next) m.next = lkMatchPerson().catch(() => null);
+  if (!st.q && !st.over) { st.q = lkMatchQuestion(st); st.chosen = null; if (!st.q) st.over = true; }
+  const q = st.q, done = st.chosen != null, n = st.mine.length;
+  const cleared = st.over && st.used.size === n;
+  $("#lkbody").innerHTML = `<div class="lkwho">${st.p.img ? `<img src="${IMG(st.p.img, "w185")}" alt="">` : `<div class="noimg"></div>`}<h2>${esc(st.p.name)}</h2>
+      <div class="sub">${st.over && !cleared ? `<span class="fg-miss">Missed</span> after ${st.streak}` : `${st.streak} in a row`}${m.best ? ` · best ${m.best}` : ""}</div></div>
+    ${cleared ? `<div class="empty fg-lib">All ${n} of their films in your Letterboxd.</div>` : `<div class="lkpick">${q.options.map(f => {
+      const isRight = f === q.right, picked = f.tmdb === st.chosen;
+      const col = !done ? "var(--line)" : isRight ? "var(--good)" : picked ? "var(--bad)" : "var(--line)";
+      return `<div class="fcard shown lkopt${done && !isRight && !picked ? " dim" : ""}" data-pick="${f.tmdb}" style="--tier:${col}">
+        <div class="fpost">${lkPoster(f.poster, "")}</div>
+        <div class="ftitle"><span>${esc(f.name)}</span></div><div class="sub">${esc(f.year)}${done && isRight ? ` · ${esc(lkRoles(q.roles))}` : ""}</div></div>`;
+    }).join("")}</div>`}
+    <div class="startrow" style="margin:18px 0 6px">${st.over ? `<button class="btn primary" id="mtnext">Next person</button>` : ""}</div>`;
+  document.querySelectorAll("[data-pick]").forEach(el => el.onclick = () => {
+    if (done) { if (st.over) location.hash = "#/movie/" + el.dataset.pick; return; }
+    st.chosen = +el.dataset.pick;
+    if (st.chosen === q.right.tmdb) {
+      st.streak++; m.best = Math.max(m.best, st.streak); st.used.add(q.right.tmdb);
+      drawMatch();
+      setTimeout(() => { if (lk.match === m && st.q === q) { st.q = null; drawMatch(); } }, LK_MATCH_ADVANCE);
+    } else { st.over = true; drawMatch(); }
+  });
+  if ($("#mtnext")) {
+    $("#mtnext").onclick = async () => {
+      const nxt = await m.next;
+      m.person = nxt ? Promise.resolve(nxt) : lkMatchPerson(); m.next = null;
+      drawMatch();
+    };
+    $("#mtnext").focus({ preventScroll: true });
+  }
+}
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go && go.dataset.go) { location.hash = "#/movie/" + go.dataset.go; return; }
+  const per = e.target.closest("[data-person]");
+  const trap = per?.closest("[data-trap]");
+  if (trap) location.hash = `#/train/traps/${trap.dataset.trap}/person/${per.dataset.person}`;
+  else if (per && current) location.hash = `#/movie/${current.movie.id}/person/${per.dataset.person}`;
+});
+let personPage = null;
+const PP_MORE = 40;
+async function showPersonPage(pid) {
+  if (personPage?.pid !== pid) {
+    $("#main").innerHTML = `<div class="empty">Loading…</div>`;
+    const here = location.hash;
+    const career = api(`/api/person/${pid}/films`).catch(() => null);
+    let entry;
+    try { entry = await api("/api/person/" + pid); }
+    catch (err) { $("#main").innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+    const page = { pid, entry, career: undefined, more: false };
+    if (!entry.n) {
+      page.career = await career;
+      if (!page.career) { if (location.hash === here) $("#main").innerHTML = `<div class="err">Couldn't load this person's films.</div>`; return; }
+      page.entry = { n: page.career.name, img: page.career.img, pop: page.career.pop, c: [] };
+    }
+    if (location.hash !== here) return;
+    personPage = page;
+    if (page.career === undefined) career.then(c => {
+      page.career = c;
+      if (personPage === page && location.hash === here && $("#ppother")) $("#ppother").innerHTML = otherFilmsHTML();
+    });
+  }
+  window.scrollTo({ top: 0 });
+  drawPersonPage();
+}
+function otherFilmsHTML() {
+  const { entry, career, more, pid } = personPage;
+  if (career === undefined) return `<div class="sub">Loading their other films…</div>`;
+  if (!career) return `<div class="sub">Their other films aren't available right now.</div>`;
+  const p = { id: pid, pop: entry.pop || 0 };
+  const rows = [];
+  for (const f of career.films) {
+    if (libFilm(f.id)) continue;
+    const roles = f.roles.filter(uncOk), ok = roles.filter(roleOk);
+    if (!ok.length) continue;
+    rows.push({ f, film: f, roles, score: linkScore(p, ok, { votes: f.votes }, ok), prom: f.votes, unc: allUnc(ok) });
+  }
+  if (!rows.length) return `<div class="sub">No other films of theirs count at ${esc(level().name)}.</div>`;
+  rows.sort((a, b) => state.sort === "obscure" ? uncLast(a, b) || a.score - b.score : uncLast(a, b) || b.prom - a.prom);
+  const shown = more ? rows : rows.slice(0, PP_MORE);
+  return `<div class="ptitle" style="margin-top:20px">Not in your library · ${rows.length}</div>
+    <div class="plist">${shown.map(r => `<div class="srow ${lvClass(r.score)}${uncClass(r.roles)}" data-go="${r.f.id}">
+      ${r.f.poster ? `<img src="${IMG(r.f.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><div class="film">${esc(r.f.title)}<span class="y">${esc(r.f.year)}</span></div>
+        <div class="sub">${rolesText(r.roles)}</div></div></div>`).join("")}</div>
+    ${rows.length > shown.length ? `<button class="linkbtn" id="ppmore">Show all ${rows.length}</button>` : ""}`;
+}
+document.addEventListener("click", e => {
+  if (e.target.id !== "ppmore") return;
+  personPage.more = true;
+  $("#ppother").innerHTML = otherFilmsHTML();
+});
+function drawPersonPage() {
+  redraw = drawPersonPage;
+  const { pid, entry } = personPage;
+  const p = { id: pid, name: entry.n, img: entry.img, pop: entry.pop || 0 };
+  const films = new Map();
+  for (const [idx, k, d, o] of entry.c || []) {
+    if (!films.has(idx)) films.set(idx, []);
+    films.get(idx).push({ k, d, o });
+  }
+  const counts = [], other = [];
+  for (const [idx, all] of films) {
+    const film = LIB.films[idx];
+    const roles = all.filter(uncOk);
+    if (!film || !passesSource(film) || !roles.length) continue;
+    const ok = roles.filter(roleOk);
+    const use = ok.length ? ok : roles;
+    const row = { film, roles, score: linkScore(p, use, film, use), prom: prominence(use, p.pop), year: +film.year || 0, unc: allUnc(use) };
+    (ok.length ? counts : other).push(row);
+  }
+  const order = (a, b) => state.sort === "obvious" || state.sort === "obscure" ? byTier(a, b, state.sort === "obvious")
+    : uncLast(a, b) || (b.prom - a.prom) || (b.score - a.score);
+  counts.sort(order); other.sort(order);
+  const kinds = [...new Set((entry.c || []).map(c => c[1]))].sort((a, b) => KIND_ORDER.indexOf(a) - KIND_ORDER.indexOf(b));
+  const row = (r, faded) => `<div class="srow ${faded ? "faded" : lvClass(r.score)}${uncClass(r.roles)}" data-go="${r.film.tmdb}">
+      ${r.film.poster ? `<img src="${IMG(r.film.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><div class="film">${esc(r.film.name)}<span class="y">${esc(r.film.year)}</span></div>
+        <div class="sub">${rolesText(r.roles)}</div>${srcTags(r.film)}</div></div>`;
+  $("#main").innerHTML = `<div class="phero">
+      ${p.img ? `<img src="${IMG(p.img, "w185")}" alt="">` : `<div class="noimg"></div>`}
+      <div><h2>${esc(p.name)}</h2>
+        <div class="sub">${kinds.map(kindName).join(", ")}</div></div>
+    </div>
+    ${controlsHTML(false)}
+    <div class="plist">${counts.map(r => row(r, false)).join("") || `<div class="empty">${films.size ? `None of their films in your library count at ${esc(level().name)}.` : "None of their films are in your library."}</div>`}</div>
+    ${other.length ? `<details class="nolinks"><summary>${other.length} more that don't count at ${esc(level().name)}</summary>
+      <div class="plist">${other.map(r => row(r, true)).join("")}</div></details>` : ""}
+    <div id="ppother">${otherFilmsHTML()}</div>`;
+  bindControls();
+}
+const revealedUnc = new Set();
+window.addEventListener("hashchange", () => {
+  revealedUnc.clear();
+  document.querySelectorAll(".unc-link.revealed").forEach(el => el.classList.remove("revealed"));
+});
+const uncKey = el => el.dataset.go || el.querySelector("[data-go]")?.dataset.go || "";
+document.addEventListener("click", e => {
+  const el = e.target.closest(".unc-link:not(.revealed)");
+  if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  el.classList.add("revealed");
+  revealedUnc.add(uncKey(el));
+}, true);
+new MutationObserver(() => {
+  for (const el of document.querySelectorAll(".unc-link:not(.revealed)")) if (revealedUnc.has(uncKey(el))) el.classList.add("revealed");
+}).observe(document.body, { childList: true, subtree: true });
+function closeSheet() {
+  const el = $("#sheet");
+  if (el) { el.remove(); document.body.style.overflow = ""; }
+}
+function dismissSheet() {
+  if (history.state?.fromMovie) history.back();
+  else location.hash = location.hash.replace(/\/person\/\d+$/, "");
+}
+async function openPerson(pid, trap = null) {
+  const from = trap || current, hash = location.hash;
+  const counted = trap ? isCreditedActor : roleOk;
+  const here = from.people.find(p => p.id === pid);
+  let entry;
+  try { entry = await api("/api/person/" + pid); } catch { entry = { c: [] }; }
+  if (location.hash !== hash) return;
+  const p = { id: pid, name: here?.name || entry.n, img: here?.img || entry.img, pop: here?.pop ?? entry.pop ?? 0 };
+  const movieRoles = (here?.roles || []);
+  const countedHere = movieRoles.filter(counted);
+  const films = new Map();
+  for (const [idx, k, d, o] of entry.c || []) {
+    if (idx === from.libIndex) continue;
+    if (!films.has(idx)) films.set(idx, []);
+    films.get(idx).push({ k, d, o });
+  }
+  const counts = [], other = [];
+  for (const [idx, roles] of films) {
+    const film = LIB.films[idx];
+    if (!film) continue;
+    const ok = roles.filter(counted);
+    const score = linkScore(p, countedHere.length ? countedHere : movieRoles, film, ok.length ? ok : roles);
+    const row = { film, roles, score, unc: allUnc(ok.length ? ok : roles) || allUnc(countedHere) };
+    (countedHere.length && ok.length && (trap || passesSource(film)) ? counts : other).push(row);
+  }
+  const sortRows = rows => rows.sort((a, b) => byTier(a, b, state.sort === "obvious"));
+  sortRows(counts); sortRows(other);
+  const rowHTML = (r, faded) => `<div class="srow ${faded ? "faded" : lvClass(r.score)}${uncClass(r.roles)}" data-go="${r.film.tmdb}">
+      ${r.film.poster ? `<img src="${IMG(r.film.poster, "w92")}" loading="lazy" alt="">` : `<div class="noimg"></div>`}
+      <div class="grow"><div class="film">${esc(r.film.name)}<span class="y">${esc(r.film.year)}</span></div>
+        <div class="sub">${rolesText(r.roles)}</div>${srcTags(r.film)}</div></div>`;
+  closeSheet();
+  const el = document.createElement("div");
+  el.id = "sheet";
+  el.innerHTML = `<div class="backdrop"></div>
+    <div class="panel" role="dialog" aria-label="${esc(p.name)}">
+      <div class="grab"></div>
+      <div class="phead">
+        ${p.img ? `<img src="${IMG(p.img, "w185")}" alt="">` : `<div class="noimg"></div>`}
+        <div class="grow"><div class="pn">${esc(p.name)}</div>
+          ${movieRoles.length ? `<div class="sub">in ${esc(from.movie.title)}: ${rolesText(movieRoles)}</div>` : ""}</div>
+        <button class="x" aria-label="Close">✕</button>
+      </div>
+      <div class="pbody">
+        ${counts.map(r => rowHTML(r, false)).join("") || `<div class="sub" style="padding:8px 0">${trap ? "No other films of yours." : "None of your films at this difficulty."}</div>`}
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = "hidden";
+  el.querySelector(".backdrop").onclick = dismissSheet;
+  el.querySelector(".x").onclick = dismissSheet;
+}
+window.addEventListener("hashchange", () => {
+  if (/\/person\/\d+/.test(location.hash) && !history.state?.fromMovie) history.replaceState({ fromMovie: true }, "");
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet")) dismissSheet(); });
+Promise.all([loadLibrary(), Promise.race([syncFg(), new Promise(r => setTimeout(r, 2000))])]).then(route).catch(err => {
+  $("#main").innerHTML = window.cinetrainLocal ? `<div class="err">${esc(err.message)}</div>` : `<div class="err">${esc(err.message)}. Is <code>python3 server.py</code> running, and has <code>python3 build_db.py</code> been run?</div>`;
+});
+</script>
+</body>
+</html>
